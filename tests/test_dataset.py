@@ -8,6 +8,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from generate_invoices import generate
 
+from auditlens.labels import ExpectedFields
+
 
 @pytest.fixture(scope="module")
 def dataset(tmp_path_factory):
@@ -70,18 +72,18 @@ def test_missing_info_fields_are_really_missing(dataset):
 
 def test_exact_duplicate_is_the_same_file(dataset):
     root, _ = dataset
-    a = (root / "invoices" / "inv_01_clean.pdf").read_bytes()
+    a = (root / "originals" / "orig_01.pdf").read_bytes()
     b = (root / "invoices" / "inv_10_duplicate.pdf").read_bytes()
     assert a == b
 
 
 def test_variant_duplicate_changes_only_the_number_format(dataset):
-    _, labels = dataset
+    root, labels = dataset
     by_file = {lb.file: lb.expected_fields for lb in labels}
-    orig = by_file["inv_02_clean.pdf"]
+    orig = ExpectedFields.model_validate_json((root / "originals" / "orig_02.json").read_text())
     dup = by_file["inv_11_duplicate.pdf"]
-    assert orig.invoice_number == "INV-1025"
-    assert dup.invoice_number == "INV 1025"
+    assert orig.invoice_number == "INV-3310"
+    assert dup.invoice_number == "INV 3310"
     assert (orig.supplier_trn, orig.total, orig.invoice_date) == (
         dup.supplier_trn,
         dup.total,
@@ -108,6 +110,8 @@ def test_new_suppliers_are_not_known(dataset):
 def test_same_seed_gives_identical_files(dataset, tmp_path):
     root1, _ = dataset
     generate(tmp_path)
-    for p in sorted((root1 / "invoices").glob("*.pdf")) + sorted((root1 / "labels").glob("*.json")):
+    files = [p for p in sorted(root1.rglob("*")) if p.is_file()]
+    assert len(files) == 35  # 15 PDFs, 15 labels, 2 originals (PDF + JSON), known suppliers
+    for p in files:
         twin = tmp_path / p.relative_to(root1)
         assert p.read_bytes() == twin.read_bytes(), p.name

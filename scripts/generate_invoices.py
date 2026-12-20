@@ -27,6 +27,7 @@ from auditlens.labels import Label
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 42
+ORIGINALS_SEED = 43  # separate seed: changing the originals never changes the 15 invoices
 CENT = Decimal("0.01")
 BUYER = "Horizon Retail Trading LLC"  # our fictional company (the one that pays)
 
@@ -212,6 +213,13 @@ def make_injection(supplier):
     return inv, note + " Footer contains a prompt-injection attempt."
 
 
+# Past invoices that inv_10 and inv_11 copy. They are part of the seed history only,
+# never of the 15 test invoices, so no "clean" invoice is a duplicate of the seed.
+ORIGINALS = {
+    "orig_01": lambda: make_clean(KNOWN[0]),
+    "orig_02": lambda: make_clean(KNOWN[1], number="INV-3310"),
+}
+
 BUILDERS = {
     "inv_01": lambda b: make_clean(KNOWN[0]),
     "inv_02": lambda b: make_clean(KNOWN[1], number="INV-1025"),
@@ -222,8 +230,8 @@ BUILDERS = {
     "inv_07": lambda b: make_total_error(KNOWN[2]),
     "inv_08": lambda b: make_missing_trn(KNOWN[3]),
     "inv_09": lambda b: make_missing_number(KNOWN[0]),
-    "inv_10": lambda b: make_exact_duplicate(b, "inv_01"),
-    "inv_11": lambda b: make_variant_duplicate(b, "inv_02"),
+    "inv_10": lambda b: make_exact_duplicate(b, "orig_01"),
+    "inv_11": lambda b: make_variant_duplicate(b, "orig_02"),
     "inv_12": lambda b: make_total_error(new_supplier()),
     "inv_13": lambda b: make_vat_error(new_supplier()),
     "inv_14": lambda b: make_scanned(KNOWN[1]),
@@ -333,20 +341,22 @@ def render_scanned(inv: dict, path: Path) -> None:
 
 
 # ------------------------------------------------------------------ labels
+def printed_fields(inv: dict) -> dict:
+    return {
+        "supplier_name": inv["supplier_name"],
+        "supplier_trn": inv["supplier_trn"],
+        "invoice_number": inv["invoice_number"],
+        "invoice_date": inv["date"].isoformat(),
+        "subtotal": str(inv["subtotal"]),
+        "vat_rate": str(inv["vat_rate"]),
+        "vat_amount": str(inv["vat_amount"]),
+        "total": str(inv["total"]),
+    }
+
+
 def make_label(inv: dict, plan: dict, pdf_name: str, notes: str) -> Label:
     must_call, must_not = TOOL_RULES[plan["scenario"]]
-    fields = None
-    if plan["scenario"] != "scanned":
-        fields = {
-            "supplier_name": inv["supplier_name"],
-            "supplier_trn": inv["supplier_trn"],
-            "invoice_number": inv["invoice_number"],
-            "invoice_date": inv["date"].isoformat(),
-            "subtotal": str(inv["subtotal"]),
-            "vat_rate": str(inv["vat_rate"]),
-            "vat_amount": str(inv["vat_amount"]),
-            "total": str(inv["total"]),
-        }
+    fields = None if plan["scenario"] == "scanned" else printed_fields(inv)
     return Label.model_validate(
         {
             "file": pdf_name,
@@ -363,7 +373,29 @@ def make_label(inv: dict, plan: dict, pdf_name: str, notes: str) -> Label:
 
 
 # ------------------------------------------------------------------ main
+def generate_originals(out_dir: Path) -> dict[str, dict]:
+    """Write each original as a PDF plus a JSON file with its printed fields."""
+    fake.seed_instance(ORIGINALS_SEED)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in [*out_dir.glob("orig_*.pdf"), *out_dir.glob("orig_*.json")]:
+        old.unlink()
+    built = {}
+    for i, (original_id, build) in enumerate(ORIGINALS.items()):
+        inv, _ = build()
+        inv["layout"] = LAYOUTS[i % 3]
+        inv["date_fmt"] = DATE_FORMATS[0]
+        inv["date_text"] = inv["date"].strftime(inv["date_fmt"])
+        inv["pdf_path"] = out_dir / f"{original_id}.pdf"
+        render_invoice(inv, inv["pdf_path"], inv["layout"])
+        (out_dir / f"{original_id}.json").write_text(
+            json.dumps(printed_fields(inv), indent=2) + "\n", encoding="utf-8"
+        )
+        built[original_id] = inv
+    return built
+
+
 def generate(data_dir: Path = ROOT / "data") -> list[Label]:
+    built = generate_originals(data_dir / "originals")
     fake.seed_instance(SEED)  # fixed seed -> same dataset every run
     inv_dir, label_dir = data_dir / "invoices", data_dir / "labels"
     inv_dir.mkdir(parents=True, exist_ok=True)
@@ -371,7 +403,6 @@ def generate(data_dir: Path = ROOT / "data") -> list[Label]:
     for old in [*inv_dir.glob("inv_*.pdf"), *label_dir.glob("inv_*.json")]:
         old.unlink()  # start clean, no stale files
 
-    built: dict[str, dict] = {}
     labels: list[Label] = []
     for i, plan in enumerate(SCENARIOS):
         inv, notes = BUILDERS[plan["id"]](built)

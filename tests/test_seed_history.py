@@ -1,4 +1,5 @@
 import hashlib
+import re
 import sys
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -53,12 +54,34 @@ def test_one_consistent_vat_rate(world):
 def test_originals_of_duplicates_are_in_the_seed(world):
     root, _, seed = world
     originals = {r["source_file"]: r for r in seed["invoices"] if r["source_file"]}
-    assert set(originals) == {"inv_01_clean.pdf", "inv_02_clean.pdf"}
+    assert set(originals) == {"orig_01.pdf", "orig_02.pdf"}
     for name, row in originals.items():
-        pdf = root / "invoices" / name
+        pdf = root / "originals" / name
         assert row["file_sha256"] == hashlib.sha256(pdf.read_bytes()).hexdigest()
     exact_dup = (root / "invoices" / "inv_10_duplicate.pdf").read_bytes()
-    assert hashlib.sha256(exact_dup).hexdigest() == originals["inv_01_clean.pdf"]["file_sha256"]
+    assert hashlib.sha256(exact_dup).hexdigest() == originals["orig_01.pdf"]["file_sha256"]
+
+
+def test_only_duplicate_invoices_match_the_seed(world):
+    """Same three match levels as the Phase 5 search_duplicates tool."""
+    root, labels, seed = world
+
+    def norm(number):
+        return re.sub(r"[^A-Z0-9]", "", number.upper())
+
+    hashes = {r["file_sha256"] for r in seed["invoices"] if r["file_sha256"]}
+    numbers = {(r["supplier_trn"], norm(r["invoice_number"])) for r in seed["invoices"]}
+    amounts = {(r["supplier_trn"], r["total"], r["invoice_date"]) for r in seed["invoices"]}
+    for lb in labels:
+        f = lb.expected_fields
+        sha = hashlib.sha256((root / "invoices" / lb.file).read_bytes()).hexdigest()
+        match = sha in hashes
+        if f:
+            match |= bool(f.invoice_number) and (
+                (f.supplier_trn, norm(f.invoice_number)) in numbers
+            )
+            match |= (f.supplier_trn, str(f.total), f.invoice_date) in amounts
+        assert match == (lb.scenario == "duplicate"), lb.file
 
 
 def test_new_suppliers_are_not_in_the_seed(world):

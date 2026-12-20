@@ -1,0 +1,2 @@
+# PDFs must stay byte-identical: their SHA-256 is used for duplicate detection
+*.pdf binary

@@ -1,0 +1,10 @@
+{
+  "supplier_name": "Gulf Tech Trading LLC",
+  "supplier_trn": "100123456700003",
+  "invoice_number": "INV-1631",
+  "invoice_date": "2026-10-26",
+  "subtotal": "4900.00",
+  "vat_rate": "5",
+  "vat_amount": "245.00",
+  "total": "5145.00"
+}

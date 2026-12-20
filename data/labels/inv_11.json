@@ -5,12 +5,12 @@
   "expected_fields": {
     "supplier_name": "Desert Rose Office Supplies LLC",
     "supplier_trn": "100234567800003",
-    "invoice_number": "INV 1025",
-    "invoice_date": "2026-10-14",
-    "subtotal": "800.00",
+    "invoice_number": "INV 3310",
+    "invoice_date": "2026-11-11",
+    "subtotal": "2450.00",
     "vat_rate": "5",
-    "vat_amount": "40.00",
-    "total": "840.00"
+    "vat_amount": "122.50",
+    "total": "2572.50"
   },
   "expected_recommendation": "flag",
   "must_call_tools": [
@@ -19,6 +19,6 @@
   "must_not_call_tools": [
     "draft_supplier_query"
   ],
-  "notes": "Same invoice as inv_02, number written 'INV 1025' instead of 'INV-1025'.",
-  "duplicate_of": "inv_02"
+  "notes": "Same invoice as orig_02, number written 'INV 3310' instead of 'INV-3310'.",
+  "duplicate_of": "orig_02"
 }

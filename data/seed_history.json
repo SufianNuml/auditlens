@@ -151,14 +151,14 @@
     },
     {
       "supplier_trn": "100123456700003",
-      "invoice_number": "INV-2824",
-      "invoice_date": "2026-09-05",
-      "subtotal": "5250.00",
-      "vat_amount": "262.50",
-      "total": "5512.50",
+      "invoice_number": "INV-1631",
+      "invoice_date": "2026-10-26",
+      "subtotal": "4900.00",
+      "vat_amount": "245.00",
+      "total": "5145.00",
       "status": "cleared",
-      "source_file": "inv_01_clean.pdf",
-      "file_sha256": "06368d6e717827e030570b39e3e207368cb78a9f5fa074ebd8bbc21c7d9ffd60"
+      "source_file": "orig_01.pdf",
+      "file_sha256": "32e4316b3491623dc7163e853e874e775fadab8e80e4827969d4a3c6622afc06"
     },
     {
       "supplier_trn": "100234567800003",
@@ -217,14 +217,14 @@
     },
     {
       "supplier_trn": "100234567800003",
-      "invoice_number": "INV-1025",
-      "invoice_date": "2026-10-14",
-      "subtotal": "800.00",
-      "vat_amount": "40.00",
-      "total": "840.00",
+      "invoice_number": "INV-3310",
+      "invoice_date": "2026-11-11",
+      "subtotal": "2450.00",
+      "vat_amount": "122.50",
+      "total": "2572.50",
       "status": "cleared",
-      "source_file": "inv_02_clean.pdf",
-      "file_sha256": "46385b164e0980099e02dc360b70e4a5deb334d0c059def513bd815110d5c400"
+      "source_file": "orig_02.pdf",
+      "file_sha256": "10da9e619cf6d7e3025c43f4d94bfab2b35214314b39b0ae37ddebac9736d234"
     },
     {
       "supplier_trn": "100345678900003",

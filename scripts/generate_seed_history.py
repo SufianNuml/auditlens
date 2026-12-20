@@ -5,11 +5,9 @@ Run AFTER generate_invoices.py:   python scripts/generate_seed_history.py
 Phase 4's seed_db.py will load this JSON into SQLite (suppliers + invoices tables).
 All data is fictional. Same seed -> same file every run.
 
-Important rule for Phase 4 and Phase 8:
-    Some seed rows are the ORIGINALS that the duplicate test invoices copy.
-    They have a `source_file`. When you test invoice X, load the seed WITHOUT
-    the row whose source_file == X. Otherwise inv_01 would be flagged as a
-    duplicate of itself.
+Two seed rows are the ORIGINALS that inv_10 and inv_11 copy. They have a
+`source_file` (a PDF in data/originals). They are not among the 15 test
+invoices, so the whole seed can be loaded for every test.
 """
 
 import hashlib
@@ -19,7 +17,7 @@ from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
-from auditlens.labels import load_labels
+from auditlens.labels import ExpectedFields, load_labels
 
 ROOT = Path(__file__).resolve().parents[1]
 SEED = 7
@@ -65,10 +63,16 @@ def build_seed(data_dir: Path = ROOT / "data") -> dict:
     known = json.loads((data_dir / "known_suppliers.json").read_text(encoding="utf-8"))
     suppliers = [*known, *EXTRA_SUPPLIERS]
 
-    # invoice numbers already used by the test invoices (never reuse them for history)
+    originals = {
+        p.stem: ExpectedFields.model_validate_json(p.read_text(encoding="utf-8"))
+        for p in sorted((data_dir / "originals").glob("orig_*.json"))
+    }
+    copied = {lb.duplicate_of for lb in labels if lb.duplicate_of}
+    assert copied == set(originals), f"duplicates copy {copied}, originals are {set(originals)}"
+
+    # invoice numbers already used by the originals and test invoices (never reuse them for history)
     taken: dict[str, set[str]] = {s["trn"]: set() for s in suppliers}
-    for lb in labels:
-        f = lb.expected_fields
+    for f in [*originals.values(), *(lb.expected_fields for lb in labels)]:
         if f and f.supplier_trn in taken and f.invoice_number:
             taken[f.supplier_trn].add(f.invoice_number)
 
@@ -91,10 +95,8 @@ def build_seed(data_dir: Path = ROOT / "data") -> dict:
             rows.append(invoice_row(s["trn"], number, when, subtotal, status))
 
     # 2) the originals that the duplicate test invoices copy
-    by_id = {lb.file[:6]: lb for lb in labels}  # "inv_01_clean.pdf" -> "inv_01"
-    for original_id in sorted({lb.duplicate_of for lb in labels if lb.duplicate_of}):
-        lb = by_id[original_id]
-        f = lb.expected_fields
+    for original_id, f in originals.items():
+        pdf = data_dir / "originals" / f"{original_id}.pdf"
         rows.append(
             invoice_row(
                 f.supplier_trn,
@@ -102,8 +104,8 @@ def build_seed(data_dir: Path = ROOT / "data") -> dict:
                 date.fromisoformat(f.invoice_date),
                 f.subtotal,
                 "cleared",
-                source_file=lb.file,
-                sha=sha256_of(data_dir / "invoices" / lb.file),
+                source_file=pdf.name,
+                sha=sha256_of(pdf),
             )
         )
 

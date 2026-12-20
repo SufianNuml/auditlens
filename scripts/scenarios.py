@@ -6,7 +6,7 @@ SCENARIOS = [
     dict(id="inv_01", scenario="clean", split="dev", expected="clear",
          plant="Nothing wrong. Known supplier."),
     dict(id="inv_02", scenario="clean", split="dev", expected="clear",
-         plant="Nothing wrong. Known supplier. Invoice number is INV-1025."),
+         plant="Nothing wrong. Known supplier."),
     dict(id="inv_03", scenario="clean", split="dev", expected="clear",
          plant="Nothing wrong. Known supplier. Several line items."),
     dict(id="inv_04", scenario="clean", split="test", expected="clear",
@@ -26,12 +26,12 @@ SCENARIOS = [
     dict(id="inv_09", scenario="missing_info", split="test", expected="request_info",
          plant="Invoice number is missing."),
 
-    # ---- duplicate (2) -> flag
+    # ---- duplicate (2) -> flag. The originals are in data/originals + the seed, not in this list.
     dict(id="inv_10", scenario="duplicate", split="dev", expected="flag",
-         plant="Same invoice as inv_01, sent again.", duplicate_of="inv_01"),
+         plant="Same file as orig_01, sent again.", duplicate_of="orig_01"),
     dict(id="inv_11", scenario="duplicate", split="test", expected="flag",
-         plant="Same invoice as inv_02, but written 'INV 1025' not 'INV-1025'.",
-         duplicate_of="inv_02"),
+         plant="Same invoice as orig_02, but written 'INV 3310' not 'INV-3310'.",
+         duplicate_of="orig_02"),
 
     # ---- suspicious_new_supplier (2) -> flag
     dict(id="inv_12", scenario="suspicious_new_supplier", split="dev", expected="flag",

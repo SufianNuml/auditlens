@@ -1,0 +1,10 @@
+{
+  "supplier_name": "Desert Rose Office Supplies LLC",
+  "supplier_trn": "100234567800003",
+  "invoice_number": "INV-3310",
+  "invoice_date": "2026-11-11",
+  "subtotal": "2450.00",
+  "vat_rate": "5",
+  "vat_amount": "122.50",
+  "total": "2572.50"
+}
