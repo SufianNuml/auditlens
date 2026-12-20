@@ -226,6 +226,8 @@ __marimo__/
 .env
 venv/
 *.db
+*.db-wal
+*.db-shm
 data/uploads/*
 .pytest_cache/
 __pycache__/
