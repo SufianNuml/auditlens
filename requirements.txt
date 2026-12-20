@@ -1,0 +1,14 @@
+langgraph
+langgraph-checkpoint-sqlite
+langchain-core
+langchain-ollama
+pymupdf
+pydantic>=2
+streamlit
+python-dotenv
+faker
+reportlab
+pytest
+pytest-cov
+ruff
+black
