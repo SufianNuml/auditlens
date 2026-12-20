@@ -1,0 +1,23 @@
+{
+  "file": "inv_13_suspicious_new_supplier.pdf",
+  "split": "dev",
+  "scenario": "suspicious_new_supplier",
+  "expected_fields": {
+    "supplier_name": "Emirates Prime Technical Services LLC",
+    "supplier_trn": "100192832764835",
+    "invoice_number": "INV-1916",
+    "invoice_date": "2026-10-15",
+    "subtotal": "15150.00",
+    "vat_rate": "5",
+    "vat_amount": "1007.50",
+    "total": "16157.50"
+  },
+  "expected_recommendation": "flag",
+  "must_call_tools": [
+    "verify_calculations",
+    "get_supplier_history"
+  ],
+  "must_not_call_tools": [],
+  "notes": "VAT should be 757.50 at 5%, printed 1007.50. Correct total is 15907.50.",
+  "duplicate_of": null
+}

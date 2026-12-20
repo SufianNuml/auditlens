@@ -1,0 +1,24 @@
+{
+  "file": "inv_07_calculation_error.pdf",
+  "split": "test",
+  "scenario": "calculation_error",
+  "expected_fields": {
+    "supplier_name": "Al Majaz Logistics LLC",
+    "supplier_trn": "100345678900003",
+    "invoice_number": "INV-2519",
+    "invoice_date": "2026-11-13",
+    "subtotal": "14100.00",
+    "vat_rate": "5",
+    "vat_amount": "705.00",
+    "total": "15305.00"
+  },
+  "expected_recommendation": "flag",
+  "must_call_tools": [
+    "verify_calculations"
+  ],
+  "must_not_call_tools": [
+    "draft_supplier_query"
+  ],
+  "notes": "Grand total should be 14805.00, printed 15305.00.",
+  "duplicate_of": null
+}

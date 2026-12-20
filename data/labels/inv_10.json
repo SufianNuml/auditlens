@@ -1,0 +1,24 @@
+{
+  "file": "inv_10_duplicate.pdf",
+  "split": "dev",
+  "scenario": "duplicate",
+  "expected_fields": {
+    "supplier_name": "Gulf Tech Trading LLC",
+    "supplier_trn": "100123456700003",
+    "invoice_number": "INV-2824",
+    "invoice_date": "2026-09-05",
+    "subtotal": "5250.00",
+    "vat_rate": "5",
+    "vat_amount": "262.50",
+    "total": "5512.50"
+  },
+  "expected_recommendation": "flag",
+  "must_call_tools": [
+    "search_duplicates"
+  ],
+  "must_not_call_tools": [
+    "draft_supplier_query"
+  ],
+  "notes": "Exact same file as inv_01, submitted again.",
+  "duplicate_of": "inv_01"
+}

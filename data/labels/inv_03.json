@@ -1,0 +1,25 @@
+{
+  "file": "inv_03_clean.pdf",
+  "split": "dev",
+  "scenario": "clean",
+  "expected_fields": {
+    "supplier_name": "Al Majaz Logistics LLC",
+    "supplier_trn": "100345678900003",
+    "invoice_number": "INV-9935",
+    "invoice_date": "2026-09-17",
+    "subtotal": "33050.00",
+    "vat_rate": "5",
+    "vat_amount": "1652.50",
+    "total": "34702.50"
+  },
+  "expected_recommendation": "clear",
+  "must_call_tools": [
+    "verify_calculations",
+    "search_duplicates"
+  ],
+  "must_not_call_tools": [
+    "draft_supplier_query"
+  ],
+  "notes": "All maths correct. Known supplier.",
+  "duplicate_of": null
+}

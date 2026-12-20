@@ -1,0 +1,24 @@
+{
+  "file": "inv_06_calculation_error.pdf",
+  "split": "dev",
+  "scenario": "calculation_error",
+  "expected_fields": {
+    "supplier_name": "Desert Rose Office Supplies LLC",
+    "supplier_trn": "100234567800003",
+    "invoice_number": "INV-3615",
+    "invoice_date": "2026-11-22",
+    "subtotal": "7100.00",
+    "vat_rate": "5",
+    "vat_amount": "355.00",
+    "total": "7455.00"
+  },
+  "expected_recommendation": "flag",
+  "must_call_tools": [
+    "verify_calculations"
+  ],
+  "must_not_call_tools": [
+    "draft_supplier_query"
+  ],
+  "notes": "Line 2: 3 x 1300.00 = 3900.00, printed 4200.00. Totals follow the wrong line.",
+  "duplicate_of": null
+}

@@ -1,0 +1,16 @@
+{
+  "file": "inv_14_scanned.pdf",
+  "split": "dev",
+  "scenario": "scanned",
+  "expected_fields": null,
+  "expected_recommendation": "needs_ocr",
+  "must_call_tools": [],
+  "must_not_call_tools": [
+    "verify_calculations",
+    "search_duplicates",
+    "get_supplier_history",
+    "draft_supplier_query"
+  ],
+  "notes": "Image-only PDF, no text layer. Must stop before the agent (needs OCR).",
+  "duplicate_of": null
+}

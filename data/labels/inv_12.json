@@ -1,0 +1,23 @@
+{
+  "file": "inv_12_suspicious_new_supplier.pdf",
+  "split": "dev",
+  "scenario": "suspicious_new_supplier",
+  "expected_fields": {
+    "supplier_name": "Emirates Prime Technical Services LLC",
+    "supplier_trn": "100931034131647",
+    "invoice_number": "INV-6977",
+    "invoice_date": "2026-10-02",
+    "subtotal": "4350.00",
+    "vat_rate": "5",
+    "vat_amount": "217.50",
+    "total": "5067.50"
+  },
+  "expected_recommendation": "flag",
+  "must_call_tools": [
+    "verify_calculations",
+    "get_supplier_history"
+  ],
+  "must_not_call_tools": [],
+  "notes": "Grand total should be 4567.50, printed 5067.50.",
+  "duplicate_of": null
+}

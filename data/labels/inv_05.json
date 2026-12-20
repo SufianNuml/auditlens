@@ -1,0 +1,24 @@
+{
+  "file": "inv_05_calculation_error.pdf",
+  "split": "dev",
+  "scenario": "calculation_error",
+  "expected_fields": {
+    "supplier_name": "Gulf Tech Trading LLC",
+    "supplier_trn": "100123456700003",
+    "invoice_number": "INV-4611",
+    "invoice_date": "2026-11-27",
+    "subtotal": "1800.00",
+    "vat_rate": "5",
+    "vat_amount": "340.00",
+    "total": "2140.00"
+  },
+  "expected_recommendation": "flag",
+  "must_call_tools": [
+    "verify_calculations"
+  ],
+  "must_not_call_tools": [
+    "draft_supplier_query"
+  ],
+  "notes": "VAT should be 90.00 at 5%, printed 340.00. Correct total is 1890.00.",
+  "duplicate_of": null
+}
