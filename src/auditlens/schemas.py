@@ -30,3 +30,12 @@ class Invoice(BaseModel):
 
 
 Decision = Literal["clear", "flag", "request_info"]
+
+
+class Recommendation(BaseModel):
+    """The agent's final answer. It is only a recommendation: a person decides."""
+
+    decision: Decision
+    confidence: float = Field(ge=0, le=1)
+    reasons: list[str]  # each reason must be grounded in a tool result
+    evidence: list[str]  # names of the tools the reasons rely on
