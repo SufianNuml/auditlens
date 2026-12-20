@@ -4,12 +4,14 @@ The real tools run against a seeded database, so only the model is fake.
 """
 
 import sys
+from functools import partial
 from itertools import count
 from pathlib import Path
 
 from langchain_core.messages import AIMessage, ToolMessage
 
 from auditlens.agent.graph import make_graph
+from auditlens.agent.policy import policy_gate
 from auditlens.agent.state import build_preflight, initial_state
 from auditlens.schemas import Recommendation
 from auditlens.tools import RunContext, build_tools
@@ -21,6 +23,7 @@ CLEAR = Recommendation(
     decision="clear", confidence=0.9, reasons=["Maths correct."], evidence=["verify_calculations"]
 )
 _ids = count()
+FILE_HASH = "0" * 64  # matches no file in the seed
 
 
 def call(name: str, **args) -> dict:
@@ -73,8 +76,12 @@ class DraftLLM:
 
 
 def tools_for(inv, conn):
-    ctx = RunContext(invoice=inv, file_hash="0" * 64, ungrounded_amounts=[])
+    ctx = RunContext(invoice=inv, file_hash=FILE_HASH, ungrounded_amounts=[])
     return build_tools(ctx, conn, DraftLLM())
+
+
+def gate_for(conn):
+    return partial(policy_gate, conn_ro=conn, file_hash=FILE_HASH)
 
 
 def start_state(inv):
@@ -85,7 +92,7 @@ def run(fake: FakeChat, conn, max_steps: int | None = None, **invoice_changes):
     """Run the graph to the end. max_steps=None uses the default budget from settings."""
     inv = make_invoice(**invoice_changes)
     budget = {} if max_steps is None else {"max_steps": max_steps}
-    graph = make_graph(fake, tools_for(inv, conn), **budget)
+    graph = make_graph(fake, tools_for(inv, conn), gate_for(conn), **budget)
     return graph.invoke(start_state(inv))
 
 

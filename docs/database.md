@@ -53,7 +53,7 @@ suppliers 1 ──── * invoices 1 ──── * agent_runs 1 ──── *
 | `extracted_json` | optional | |
 | `raw_decision` | optional | What the agent recommended |
 | `final_decision` | optional | The decision after the policy gate |
-| `overrides_json` | optional | Every change the policy gate made |
+| `overrides_json` | optional | The policy gate's result: `overrides` (each rule that raised the decision: reason, from, to), `needs_human`, `human_reasons`, `unsupported_evidence` |
 | `confidence`, `reasoning` | optional | From the agent |
 | `draft_email` | optional | Draft supplier query. Never sent |
 | `trace_json`, `steps`, `model` | optional | |

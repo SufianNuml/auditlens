@@ -18,18 +18,20 @@ was already measured in Phase 3, and it takes ~30 s per invoice.
 
 import argparse
 import sys
+from functools import partial
 from pathlib import Path
 
 import httpx
-from langchain_ollama import ChatOllama
 
 from auditlens.agent.graph import make_graph
+from auditlens.agent.policy import policy_gate
 from auditlens.agent.run import investigate
 from auditlens.agent.state import build_preflight, initial_state
 from auditlens.agent.trace import describe
 from auditlens.config import settings
 from auditlens.db.repo import connect, create_run, load_run, update_run
 from auditlens.labels import load_labels
+from auditlens.llm import make_chat
 from auditlens.reader.extractor import extract_invoice
 from auditlens.reader.pdf import extract_text, is_probably_scanned, sha256_file
 from auditlens.schemas import Invoice
@@ -76,14 +78,15 @@ def run_one(label, llm, ro_conn, rw_conn, pass_name: str, fresh: bool) -> list[s
     tools = build_tools(ctx, ro_conn, llm)
     if pass_name == "a":
         tools = [t for t in tools if t.name in PASS_A]
-    graph = make_graph(llm, tools)
+    gate = partial(policy_gate, conn_ro=ro_conn, file_hash=file_hash)
+    graph = make_graph(llm, tools, gate)
     state = initial_state(inv, preflight)
     investigate(graph, state, rw_conn, run_id, settings.ollama_model, on_entry=show)
 
     saved = load_run(rw_conn, run_id)
     print(
         f"  saved: {len(saved['trace_json'])} trace entries, steps={saved['steps']}, "
-        f"raw_decision={saved['raw_decision']}, draft email={'yes' if saved['draft_email'] else 'no'}"
+        f"raw={saved['raw_decision']}, final={saved['final_decision']}, draft email={'yes' if saved['draft_email'] else 'no'}"
     )
     return [e["tool"] for e in saved["trace_json"] if e["event"] == "tool_result"]
 
@@ -104,7 +107,7 @@ def main() -> None:
     if unknown:
         sys.exit(f"not dev invoices: {', '.join(sorted(unknown))}")
 
-    llm = ChatOllama(model=settings.ollama_model, base_url=settings.ollama_base_url, temperature=0)
+    llm = make_chat()
     db = str(ROOT / settings.db_path)
     ro_conn = connect(db, read_only=True)  # the tools only ever get this one
     rw_conn = connect(db)  # for saving the run
@@ -132,4 +135,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    # model text can hold any character (e.g. "\u2260"); a Windows console would crash
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     main()

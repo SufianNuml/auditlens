@@ -10,6 +10,8 @@ Every entry has: seq, at (UTC time), elapsed_s, node, event. Then, by event:
   tool_result      tool, ok, summary, error what the tool answered
   recommendation   decision, confidence, reasons, evidence
   no_recommendation  error
+  policy_gate      final_decision, overrides, needs_human, human_reasons,
+                   unsupported_evidence
 """
 
 import json
@@ -17,6 +19,7 @@ from datetime import UTC, datetime
 
 from langchain_core.messages import BaseMessage
 
+GATE_KEYS = ("final_decision", "overrides", "needs_human", "human_reasons", "unsupported_evidence")
 MAX_TEXT = 500  # model text and arguments can be long; the trace keeps the start
 
 
@@ -70,6 +73,13 @@ def events_for(node: str, update: dict) -> list[dict]:
         if rec is None:
             return [{"event": "no_recommendation", "error": update.get("finalize_error")}]
         return [{"event": "recommendation", **rec}]
+    if node == "policy_gate":
+        return [
+            {
+                "event": "policy_gate",
+                **{k: update.get(k) for k in GATE_KEYS},
+            }
+        ]
     return [{"event": "update", "keys": sorted(update)}]  # a node added in a later phase
 
 
@@ -119,5 +129,17 @@ def describe(entry: dict) -> str:
             )
         case "no_recommendation":
             return f"{head} NO RECOMMENDATION: {entry['error']}"
+        case "policy_gate":
+            pad = " " * 20
+            who = "needs a person" if entry["needs_human"] else "no person needed"
+            lines = [f"{head} FINAL {entry['final_decision']} ({who})"]
+            lines += [
+                f"{pad}override: {o['from_decision']} -> {o['to_decision']}: {o['reason']}"
+                for o in entry["overrides"]
+            ]
+            lines += [f"{pad}human: {r}" for r in entry["human_reasons"]]
+            if entry["unsupported_evidence"]:
+                lines.append(f"{pad}evidence not from a tool: {entry['unsupported_evidence']}")
+            return "\n".join(lines)
         case _:
             return f"{head} {entry['event']}"

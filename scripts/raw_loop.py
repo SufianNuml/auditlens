@@ -20,13 +20,13 @@ from pathlib import Path
 
 import httpx
 from langchain_core.messages import HumanMessage, SystemMessage, ToolMessage
-from langchain_ollama import ChatOllama
 
 from auditlens.agent.prompts import SYSTEM_PROMPT, build_task
 from auditlens.agent.state import build_preflight
 from auditlens.config import settings
 from auditlens.db.repo import connect
 from auditlens.labels import load_labels
+from auditlens.llm import make_chat
 from auditlens.reader.extractor import extract_invoice
 from auditlens.reader.pdf import extract_text, is_probably_scanned, sha256_file
 from auditlens.tools import RunContext, build_tools
@@ -75,7 +75,7 @@ def main(ids: list[str]) -> None:
     if unknown:
         sys.exit(f"not dev invoices: {', '.join(sorted(unknown))}")
 
-    llm = ChatOllama(model=settings.ollama_model, base_url=settings.ollama_base_url, temperature=0)
+    llm = make_chat()
     conn = connect(settings.db_path, read_only=True)
     print(f"model: {settings.ollama_model}")
     try:
@@ -107,4 +107,6 @@ def main(ids: list[str]) -> None:
 
 
 if __name__ == "__main__":
+    # model text can hold any character (e.g. "\u2260"); a Windows console would crash
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     main(sys.argv[1:] or DEFAULT_IDS)

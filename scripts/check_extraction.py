@@ -12,10 +12,10 @@ from decimal import Decimal
 from pathlib import Path
 
 import httpx
-from langchain_ollama import ChatOllama
 
 from auditlens.config import settings
 from auditlens.labels import Label, load_labels
+from auditlens.llm import make_chat
 from auditlens.reader.extractor import ExtractionFailed, extract_invoice
 from auditlens.reader.pdf import extract_text, is_probably_scanned
 
@@ -63,7 +63,7 @@ def main(ids: list[str]) -> None:
     if ids:
         labels = [lb for lb in labels if lb.file[:6] in ids]
 
-    llm = ChatOllama(model=settings.ollama_model, base_url=settings.ollama_base_url, temperature=0)
+    llm = make_chat()
     print(f"model: {settings.ollama_model} | split: dev")
     hits = total = 0
     for label in labels:

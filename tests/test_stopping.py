@@ -22,7 +22,7 @@ from auditlens.config import settings
 from auditlens.db.repo import connect
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from agent_fakes import FakeChat, asks, call, run, start_state, tool_messages, tools_for
+from agent_fakes import FakeChat, asks, call, gate_for, run, start_state, tool_messages, tools_for
 from test_agent_state import make_invoice
 
 
@@ -32,6 +32,8 @@ def conn(seeded_db_path):
     yield c
     c.close()
 
+
+NO_GATE = None  # make_graph only stores the gate; these tests never run the graph
 
 CODES = ["missing_trn", "invalid_trn", "missing_invoice_number", "missing_invoice_date"]
 
@@ -77,21 +79,21 @@ def test_any_budget_ends_with_step_limit_not_a_crash(conn, budget):
 
 
 def test_langgraph_cap_is_sized_from_the_budget():
-    compiled = graph_module.make_graph(FakeChat(), [], max_steps=8)
-    assert compiled.config["recursion_limit"] == graph_module.graph_step_limit(8) == 19
+    compiled = graph_module.make_graph(FakeChat(), [], NO_GATE, max_steps=8)
+    assert compiled.config["recursion_limit"] == graph_module.graph_step_limit(8) == 20
 
 
 def test_langgraph_cap_is_tight(conn, monkeypatch):
     """One node run less than our formula and a full-budget run breaks: so the formula
     leaves exactly one spare step and would expose a node that runs too often."""
-    monkeypatch.setattr(graph_module, "graph_step_limit", lambda n: 2 * n + 1)
+    monkeypatch.setattr(graph_module, "graph_step_limit", lambda n: 2 * n + 2)
     with pytest.raises(GraphRecursionError):
         run(FakeChat(endless()), conn, max_steps=3)
 
 
 def test_budget_below_one_is_refused():
     with pytest.raises(ValueError, match="at least 1"):
-        graph_module.make_graph(FakeChat(), [], max_steps=0)
+        graph_module.make_graph(FakeChat(), [], NO_GATE, max_steps=0)
 
 
 # --- row 3: identical call repeated ------------------------------------------------
@@ -152,7 +154,7 @@ def test_streaming_works_with_the_cap(conn):
     """The Phase 6 trace uses graph.stream; the cap must not break it."""
     inv = make_invoice()
     compiled = graph_module.make_graph(
-        FakeChat([asks(call("verify_calculations"))]), tools_for(inv, conn)
+        FakeChat([asks(call("verify_calculations"))]), tools_for(inv, conn), gate_for(conn)
     )
     updates = compiled.stream(start_state(inv), stream_mode="updates")
     assert [node for update in updates for node in update] == [
@@ -160,4 +162,5 @@ def test_streaming_works_with_the_cap(conn):
         "tools",
         "agent",
         "finalize",
+        "policy_gate",
     ]

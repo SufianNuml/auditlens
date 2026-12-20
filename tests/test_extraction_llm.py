@@ -4,10 +4,10 @@ from pathlib import Path
 
 import httpx
 import pytest
-from langchain_ollama import ChatOllama
 
 from auditlens.config import settings
 from auditlens.labels import load_labels
+from auditlens.llm import make_chat
 from auditlens.reader.extractor import extract_invoice
 from auditlens.reader.pdf import extract_text
 
@@ -21,7 +21,7 @@ def llm():
         httpx.get(settings.ollama_base_url, timeout=5)
     except httpx.TransportError:
         pytest.skip(f"Ollama is not running at {settings.ollama_base_url}")
-    return ChatOllama(model=settings.ollama_model, base_url=settings.ollama_base_url, temperature=0)
+    return make_chat()
 
 
 # Dev invoices only. inv_05: the wrong VAT must be copied, not corrected.

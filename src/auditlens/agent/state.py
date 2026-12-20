@@ -7,6 +7,7 @@ from langgraph.graph.message import add_messages
 from pydantic import BaseModel
 
 from auditlens.agent.prompts import build_task
+from auditlens.reader.injection import looks_like_injection
 from auditlens.reader.validators import missing_fields, ungrounded_amounts
 from auditlens.schemas import Invoice
 from auditlens.tools.supplier_query import IssueCode
@@ -30,7 +31,7 @@ class Preflight(BaseModel):
     missing_fields: list[str]
     supplier_must_provide: list[IssueCode]
     ungrounded_amounts: list[str]
-    injection_hits: list[str] = []  # filled by the injection scan in Phase 7
+    injection_hits: list[str]  # pattern names from reader/injection.py; a warning only
 
 
 def build_preflight(inv: Invoice, text: str) -> Preflight:
@@ -40,6 +41,7 @@ def build_preflight(inv: Invoice, text: str) -> Preflight:
         missing_fields=missing,
         supplier_must_provide=codes,
         ungrounded_amounts=ungrounded_amounts(inv, text),
+        injection_hits=looks_like_injection(text),
     )
 
 
@@ -59,6 +61,13 @@ class AgentState(TypedDict):
     stop_reason: StopReason | None  # why the agent loop ended
     recommendation: dict | None  # Recommendation.model_dump()
     finalize_error: str | None  # set when no valid recommendation could be produced
+    # set by the policy gate (agent/policy.py); never looser than the agent's decision
+    final_decision: str | None
+    overrides: list  # Override.model_dump() for each rule that raised the decision
+    needs_human: bool | None
+    human_reasons: list  # why a person must look
+    unsupported_evidence: list  # tools the agent cited that never ran
+    review: dict | None  # the reviewer's decision (Phase 9)
 
 
 def initial_state(inv: Invoice, preflight: Preflight) -> AgentState:
@@ -77,4 +86,10 @@ def initial_state(inv: Invoice, preflight: Preflight) -> AgentState:
         stop_reason=None,
         recommendation=None,
         finalize_error=None,
+        final_decision=None,
+        overrides=[],
+        needs_human=None,
+        human_reasons=[],
+        unsupported_evidence=[],
+        review=None,
     )

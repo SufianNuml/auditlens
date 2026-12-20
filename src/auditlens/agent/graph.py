@@ -1,16 +1,17 @@
-"""The investigation graph: agent -> tools -> agent ... -> finalize.
+"""The investigation graph: agent -> tools -> agent ... -> finalize -> policy_gate.
 
 agent     the model reads the conversation and either calls tools or stops
 tools     runs the tools it chose; records the calls and any failed results
 finalize  asks the model for a structured Recommendation
+policy_gate  plain code recomputes the facts; can only make the decision stricter
 
 The loop ends when the model stops calling tools, when the step budget runs out, or when
-it repeats a call it already made. The reason is saved in state["stop_reason"]. The policy
-gate and the human review are added after finalize in Phases 7 and 9.
+it repeats a call it already made. The reason is saved in state["stop_reason"]. The human
+review is added after the policy gate in Phase 9.
 """
 
 import json
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
@@ -19,6 +20,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 from pydantic import ValidationError
 
+from auditlens.agent.policy import GateResult, gate_failed
 from auditlens.agent.prompts import FINAL_REQUEST, SYSTEM_PROMPT
 from auditlens.agent.state import AgentState
 from auditlens.config import settings
@@ -60,12 +62,20 @@ def answered_only(messages: list[BaseMessage]) -> list[BaseMessage]:
 def graph_step_limit(max_steps: int) -> int:
     """LangGraph's own cap on node runs, sized so that our step budget always ends the
     loop first: the agent runs at most max_steps + 1 times (the last only notices the
-    budget is spent), the tools max_steps times, finalize once. One spare step. Any
+    budget is spent), the tools max_steps times, finalize and the gate once each. One
+    spare step. Any
     extra node run would mean a bug, and LangGraph then raises GraphRecursionError."""
-    return 2 * max_steps + 3
+    return 2 * max_steps + 4
 
 
-def make_graph(llm, tools: Sequence[BaseTool], max_steps: int = settings.max_agent_steps):
+def make_graph(
+    llm,
+    tools: Sequence[BaseTool],
+    gate: Callable[[AgentState], GateResult],
+    max_steps: int = settings.max_agent_steps,
+):
+    """gate is required: no graph runs without the policy gate. Build it with
+    functools.partial(policy_gate, conn_ro=..., file_hash=...)."""
     if max_steps < 1:
         raise ValueError("max_steps must be at least 1")
     llm_with_tools = llm.bind_tools(tools)
@@ -126,16 +136,25 @@ def make_graph(llm, tools: Sequence[BaseTool], max_steps: int = settings.max_age
         # no made-up decision: the policy gate sends a run without one to a human
         return {"recommendation": None, "finalize_error": error}
 
+    def gate_node(state: AgentState) -> dict:
+        try:
+            result = gate(state)
+        except Exception as exc:  # noqa: BLE001 - fail closed: flag and ask a person
+            result = gate_failed(state, exc)
+        return result.model_dump(mode="json")
+
     builder = StateGraph(AgentState)
     builder.add_node("agent", agent_node)
     builder.add_node("tools", tools_node)
     builder.add_node("finalize", finalize_node)
+    builder.add_node("policy_gate", gate_node)
     builder.add_edge(START, "agent")
     builder.add_conditional_edges(
         "agent", route_after_agent, {"tools": "tools", "finalize": "finalize"}
     )
     builder.add_edge("tools", "agent")
-    builder.add_edge("finalize", END)  # policy gate and human review come in Phases 7 and 9
+    builder.add_edge("finalize", "policy_gate")
+    builder.add_edge("policy_gate", END)  # human review comes in Phase 9
     # Set explicitly: LangGraph's default cap has changed between versions (25 in older
     # releases, which a budget of 12 or more would hit) and can be set by an env variable.
     return builder.compile().with_config(recursion_limit=graph_step_limit(max_steps))

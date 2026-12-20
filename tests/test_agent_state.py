@@ -50,7 +50,9 @@ def make_invoice(**changes) -> Invoice:
 
 def test_clean_invoice_has_no_preflight_findings():
     pf = build_preflight(make_invoice(), TEXT)
-    assert pf == Preflight(missing_fields=[], supplier_must_provide=[], ungrounded_amounts=[])
+    assert pf == Preflight(
+        missing_fields=[], supplier_must_provide=[], ungrounded_amounts=[], injection_hits=[]
+    )
 
 
 @pytest.mark.parametrize(
@@ -134,7 +136,7 @@ def test_task_contains_invoice_and_preflight_facts():
 def test_task_says_none_when_nothing_is_wrong():
     inv = make_invoice()
     task = build_task(inv.model_dump(mode="json"), build_preflight(inv, TEXT).model_dump())
-    assert task.count('"none"') == 3
+    assert task.count('"none"') == 4  # missing, must provide, ungrounded, injection
 
 
 # --- system prompt ------------------------------------------------------------

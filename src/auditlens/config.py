@@ -17,6 +17,8 @@ class Settings:
     vat_rate: Decimal = Decimal(os.getenv("VAT_RATE", "5"))
     calc_tolerance: Decimal = Decimal(os.getenv("CALC_TOLERANCE", "0.01"))
     max_upload_mb: int = int(os.getenv("MAX_UPLOAD_MB", "10"))
+    upload_dir: str = os.getenv("UPLOAD_DIR", "data/uploads")
+    llm_timeout_s: float = float(os.getenv("LLM_TIMEOUT_S", "120"))
 
 
 settings = Settings()

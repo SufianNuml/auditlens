@@ -1,10 +1,10 @@
 # The investigation agent
 
-Code: `src/auditlens/agent/` (`state.py`, `prompts.py`, `graph.py`).
+Code: `src/auditlens/agent/` (`state.py`, `prompts.py`, `graph.py`, `policy.py`, `trace.py`, `run.py`).
 
 ```
 START -> agent --(tool calls)--> tools --> agent ...
-              \--(stop)--------> finalize -> END     (policy gate: Phase 7, human review: Phase 9)
+              \--(stop)--------> finalize -> policy_gate -> END     (human review: Phase 9)
 ```
 
 | Node | Job |
@@ -12,6 +12,7 @@ START -> agent --(tool calls)--> tools --> agent ...
 | `agent` | The model reads the system prompt and the conversation, then calls tools or stops. One model call = one step. |
 | `tools` | Runs the chosen tools. Records each call in `tool_calls_made` and each failed result in `tool_errors`. |
 | `finalize` | Asks the model for a structured `Recommendation` (decision, confidence, reasons, evidence). |
+| `policy_gate` | Plain code recomputes the facts and sets `final_decision` (never looser than the agent's), `overrides`, `needs_human` and `human_reasons`. See `docs/guardrails.md`. |
 
 ## Stopping conditions
 
@@ -49,10 +50,11 @@ tool name, and invalid issue codes. (`test_tool_error_is_recorded_and_does_not_e
 Every run is streamed (`graph.stream(..., stream_mode=["updates", "values"])`) and each
 thing that happens becomes one entry in `agent_runs.trace_json`: `seq`, `at` (UTC),
 `elapsed_s`, `node`, `event`, then the details (`tool_call`, `tool_result`, `stop`,
-`step_limit`, `recommendation`, `no_recommendation`). The same row gets `steps`,
-`raw_decision`, `confidence`, `reasoning` and `draft_email`. The run stays
-`investigating`; the policy gate (Phase 7) and the human review (Phase 9) set the final
-status and decision. If the graph crashes, the trace so far is saved and the run is
+`step_limit`, `recommendation`, `no_recommendation`, `policy_gate`). The same row gets
+`steps`, `raw_decision` (the agent's), `final_decision` (the gate's), `overrides_json`
+(`overrides`, `needs_human`, `human_reasons`, `unsupported_evidence`), `confidence`,
+`reasoning` and `draft_email`. The run stays `investigating`; the human review (Phase 9)
+sets the final status. If the graph crashes, the trace so far is saved and the run is
 marked `error`. Code: `agent/trace.py`, `agent/run.py`. Try it:
 `python scripts/run_agent.py inv_01 inv_08 inv_12`.
 

@@ -7,7 +7,7 @@ from collections.abc import Callable
 from langchain_core.messages import ToolMessage
 
 from auditlens.agent.state import AgentState
-from auditlens.agent.trace import Trace
+from auditlens.agent.trace import GATE_KEYS, Trace
 from auditlens.db.repo import update_run
 
 
@@ -35,8 +35,9 @@ def investigate(
     """Stream the graph to the end and save the trace and the agent's answer in the run.
 
     on_entry is called with each trace entry as it happens (for printing live).
-    The run stays 'investigating': the policy gate (Phase 7) and the human review
-    (Phase 9) decide the final status and decision. If the graph fails, the run is
+    Saves the agent's raw decision and the policy gate's final decision separately; the
+    gap between them is measured in Phase 8. The run stays 'investigating' until the
+    human review (Phase 9) sets its status. If the graph fails, the run is
     marked 'error' with the trace so far, and the exception is raised again.
     """
     trace = Trace()
@@ -71,5 +72,7 @@ def investigate(
         confidence=rec["confidence"] if rec else None,
         reasoning="\n".join(rec["reasons"]) if rec else None,
         draft_email=latest_draft(final["messages"]),
+        final_decision=final["final_decision"],
+        overrides_json={k: final[k] for k in GATE_KEYS if k != "final_decision"},
     )
     return final

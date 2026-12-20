@@ -13,7 +13,7 @@ from auditlens.db.repo import connect, create_run, load_run
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from agent_fakes import CLEAR, FakeChat, asks, call, start_state, tools_for
+from agent_fakes import CLEAR, FakeChat, asks, call, gate_for, start_state, tools_for
 from seed_db import seed
 from test_agent_state import make_invoice
 
@@ -37,7 +37,7 @@ def conns(db):
 def run_saved(fake: FakeChat, conns, max_steps: int = 8, **invoice_changes):
     ro, rw = conns
     inv = make_invoice(**invoice_changes)
-    graph = make_graph(fake, tools_for(inv, ro), max_steps=max_steps)
+    graph = make_graph(fake, tools_for(inv, ro), gate_for(ro), max_steps=max_steps)
     run_id = create_run(rw, "inv.pdf", "0" * 64)
     seen = []
     final = investigate(graph, start_state(inv), rw, run_id, "fake-model", on_entry=seen.append)
@@ -62,9 +62,18 @@ def test_trace_is_saved_in_order(conns):
         "tool_result",
         "stop",
         "recommendation",
+        "policy_gate",
     ]
-    assert [e["node"] for e in trace] == ["agent", "tools", "agent", "tools", "agent", "finalize"]
-    assert [e["seq"] for e in trace] == [1, 2, 3, 4, 5, 6]
+    assert [e["node"] for e in trace] == [
+        "agent",
+        "tools",
+        "agent",
+        "tools",
+        "agent",
+        "finalize",
+        "policy_gate",
+    ]
+    assert [e["seq"] for e in trace] == [1, 2, 3, 4, 5, 6, 7]
     assert trace[0]["tool"] == "verify_calculations"
     assert trace[1] | {"at": None, "elapsed_s": None} == {
         "seq": 2,
@@ -94,7 +103,13 @@ def test_trace_has_utc_timestamps_that_do_not_go_back(conns):
 def test_run_columns_hold_the_agent_answer(conns):
     _, run, _ = run_saved(FakeChat([asks(call("verify_calculations"))]), conns)
     assert run["status"] == "investigating"  # the gate and the review decide the rest
-    assert run["final_decision"] is None
+    assert run["final_decision"] == "clear"  # known supplier, clean invoice: gate agrees
+    assert run["overrides_json"] == {
+        "overrides": [],
+        "needs_human": False,
+        "human_reasons": [],
+        "unsupported_evidence": [],
+    }
     assert run["raw_decision"] == "clear"
     assert run["confidence"] == CLEAR.confidence
     assert run["reasoning"] == "Maths correct."
@@ -120,7 +135,13 @@ def test_live_entries_are_the_saved_entries(conns):
 def test_step_limit_appears_in_the_trace(conns):
     fake = FakeChat([asks(call("verify_calculations")), asks(call("search_duplicates"))])
     _, run, _ = run_saved(fake, conns, max_steps=1)
-    assert events(run["trace_json"]) == ["tool_call", "tool_result", "step_limit", "recommendation"]
+    assert events(run["trace_json"]) == [
+        "tool_call",
+        "tool_result",
+        "step_limit",
+        "recommendation",
+        "policy_gate",
+    ]
 
 
 def test_repeated_call_shows_the_call_that_was_not_run(conns):
@@ -133,6 +154,7 @@ def test_repeated_call_shows_the_call_that_was_not_run(conns):
         "tool_call",
         "stop",
         "recommendation",
+        "policy_gate",
     ]
     assert trace[3]["reason"] == "repeated_call"
 
@@ -148,7 +170,8 @@ def test_failed_tool_is_in_the_trace(conns):
 
 def test_missing_recommendation_is_in_the_trace(conns):
     _, run, _ = run_saved(FakeChat(finals=[None, None]), conns)
-    assert run["trace_json"][-1]["event"] == "no_recommendation"
+    assert run["trace_json"][-2]["event"] == "no_recommendation"
+    assert run["final_decision"] == "flag"  # the gate never leaves a run without a decision
     assert run["raw_decision"] is None
     assert run["confidence"] is None
     assert run["reasoning"] is None
@@ -158,7 +181,7 @@ def test_crash_saves_the_trace_so_far_and_marks_the_run(conns):
     ro, rw = conns
     inv = make_invoice()
     fake = FakeChat([asks(call("verify_calculations"))], finals=[ConnectionError("ollama down")])
-    graph = make_graph(fake, tools_for(inv, ro))
+    graph = make_graph(fake, tools_for(inv, ro), gate_for(ro))
     run_id = create_run(rw, "inv.pdf", "0" * 64)
     with pytest.raises(ConnectionError):
         investigate(graph, start_state(inv), rw, run_id, "fake-model")
@@ -201,12 +224,10 @@ def test_tool_result_entries(content, status, ok, error):
 
 
 def test_unknown_node_is_recorded_not_dropped():
-    """Nodes added in later phases (policy gate) still leave a trace entry."""
-    assert events_for("policy_gate", {"final_decision": "flag"}) == [
-        {"event": "update", "keys": ["final_decision"]}
-    ]
+    """Nodes added in later phases (human review) still leave a trace entry."""
+    assert events_for("human_review", {"review": {}}) == [{"event": "update", "keys": ["review"]}]
     trace = Trace()
-    assert trace.add("policy_gate", None)[0]["keys"] == []
+    assert trace.add("human_review", None)[0]["keys"] == []
 
 
 def test_trace_is_plain_json():
@@ -232,7 +253,7 @@ def test_describe_gives_one_readable_line_per_event():
     )
     trace.add("finalize", {"recommendation": CLEAR.model_dump()})
     trace.add("finalize", {"recommendation": None, "finalize_error": "bad"})
-    trace.add("policy_gate", {"x": 1})
+    trace.add("human_review", {"x": 1})
     lines = [describe(e) for e in trace.entries]
     assert 'draft_supplier_query {"issues": ["missing_trn"]}' in lines[0]
     assert "step budget used up" in lines[1]
@@ -253,3 +274,26 @@ def test_latest_draft_picks_the_newest_successful_one():
     assert latest_draft([result(True, "first"), result(True, "second"), other]) == "second"
     assert latest_draft([result(True, "first"), result(False, "bad"), broken]) == "first"
     assert latest_draft([other]) is None
+
+
+def test_policy_gate_entry_is_recorded_and_described():
+    update = {
+        "final_decision": "flag",
+        "overrides": [{"reason": "maths", "from_decision": "clear", "to_decision": "flag"}],
+        "needs_human": True,
+        "human_reasons": ["new supplier"],
+        "unsupported_evidence": ["pre-flight facts"],
+    }
+    [entry] = events_for("policy_gate", update)
+    assert entry == {"event": "policy_gate", **update}
+    trace = Trace()
+    trace.add("policy_gate", update)
+    line = describe(trace.entries[0])
+    assert "FINAL flag (needs a person)" in line
+    assert "override: clear -> flag: maths" in line
+    assert "human: new supplier" in line
+    assert "evidence not from a tool: ['pre-flight facts']" in line
+    quiet = {**update, "overrides": [], "needs_human": False, "human_reasons": []}
+    quiet["unsupported_evidence"] = []
+    trace.add("policy_gate", quiet)
+    assert describe(trace.entries[1]).endswith("FINAL flag (no person needed)")
