@@ -3,7 +3,6 @@ altair==6.4.0
 annotated-types==0.8.0
 anyio==4.16.0
 attrs==26.1.0
--e git+https://github.com/SufianNuml/auditlens.git@7ad8aae252ab46de9dccadaf7b5a19f708f6ec0e#egg=auditlens
 black==26.12.0
 certifi==2026.11.20
 charset-normalizer==3.5.3
