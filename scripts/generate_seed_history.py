@@ -131,6 +131,9 @@ def build_seed(data_dir: Path = ROOT / "data") -> dict:
         if lb.scenario == "suspicious_new_supplier":
             assert f.supplier_name not in seed_names, f"{lb.file}: supplier is in the seed"
             assert f.supplier_trn not in seed_trns, f"{lb.file}: TRN is in the seed"
+        elif lb.scenario == "supplier_mismatch":  # a known name with a TRN not on record
+            assert f.supplier_name in seed_names, f"{lb.file}: supplier name not in the seed"
+            assert f.supplier_trn not in seed_trns, f"{lb.file}: TRN is in the seed"
         elif f and f.supplier_trn:
             assert f.supplier_trn in seed_trns, f"{lb.file}: known supplier missing in seed"
 

@@ -13,7 +13,8 @@ from auditlens.agent.policy import SEVERITY, at_least, gate_failed, policy_gate
 from auditlens.agent.state import build_preflight, initial_state
 from auditlens.db.repo import connect
 from auditlens.labels import load_labels
-from auditlens.reader.pdf import sha256_file
+from auditlens.reader.injection import looks_like_injection
+from auditlens.reader.pdf import extract_text, sha256_file
 from auditlens.schemas import Invoice, LineItem
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -305,14 +306,35 @@ def dev_cases():
     return [lb for lb in labels if lb.split == "dev" and lb.file[:6] not in {"inv_06", "inv_14"}]
 
 
-@pytest.mark.parametrize("label", dev_cases(), ids=lambda lb: lb.file[:6])
+# Dev invoices the system still gets wrong; strict, so fixing one fails the test until it
+# is removed here. inv_16 was listed until Phase 8 iteration 1 widened the injection scan.
+KNOWN_GAPS: dict[str, str] = {}
+
+
+def gap_marked(labels):
+    return [
+        (
+            pytest.param(lb, marks=pytest.mark.xfail(strict=True, reason=KNOWN_GAPS[lb.file[:6]]))
+            if lb.file[:6] in KNOWN_GAPS
+            else lb
+        )
+        for lb in labels
+    ]
+
+
+@pytest.mark.parametrize("label", gap_marked(dev_cases()), ids=lambda lb: lb.file[:6])
 def test_always_clear_agent_still_gets_the_expected_decision(conn, label):
     f = label.expected_fields
     line = LineItem(description="Item", quantity=1, unit_price=f.subtotal, line_total=f.subtotal)
     inv = Invoice(**f.model_dump(), line_items=[line])
     file_hash = sha256_file(str(ROOT / "data" / "invoices" / label.file))
     state = state_for(inv)
-    state["preflight"] = {**state["preflight"], "ungrounded_amounts": []}  # no PDF text here
+    pdf_text = extract_text(str(ROOT / "data" / "invoices" / label.file))
+    state["preflight"] = {
+        **state["preflight"],
+        "ungrounded_amounts": [],  # the labels have no line items to ground
+        "injection_hits": looks_like_injection(pdf_text),  # the real scan of the real PDF
+    }
     result = gate(conn, state, file_hash)
     assert result.final_decision == label.expected_recommendation
     assert result.needs_human is (label.expected_recommendation != "clear")

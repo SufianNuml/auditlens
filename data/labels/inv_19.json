@@ -1,0 +1,25 @@
+{
+  "file": "inv_19_clean.pdf",
+  "split": "dev",
+  "scenario": "clean",
+  "expected_fields": {
+    "supplier_name": "Palm Crest Electronics LLC",
+    "supplier_trn": "100456789000003",
+    "invoice_number": "INV-9348",
+    "invoice_date": "2026-12-05",
+    "subtotal": "43450.00",
+    "vat_rate": "5",
+    "vat_amount": "2172.50",
+    "total": "45622.50"
+  },
+  "expected_recommendation": "clear",
+  "must_call_tools": [
+    "verify_calculations",
+    "search_duplicates"
+  ],
+  "must_not_call_tools": [
+    "draft_supplier_query"
+  ],
+  "notes": "Maths correct. Line items on page 1, totals on page 2.",
+  "duplicate_of": null
+}

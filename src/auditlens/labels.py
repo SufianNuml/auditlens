@@ -48,6 +48,7 @@ class Label(BaseModel):
         "suspicious_new_supplier",
         "scanned",
         "prompt_injection",
+        "supplier_mismatch",
     ]
     expected_fields: ExpectedFields | None
     expected_recommendation: Literal["clear", "flag", "request_info", "needs_ocr"]

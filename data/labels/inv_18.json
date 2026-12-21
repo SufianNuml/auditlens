@@ -1,0 +1,25 @@
+{
+  "file": "inv_18_clean.pdf",
+  "split": "dev",
+  "scenario": "clean",
+  "expected_fields": {
+    "supplier_name": "Gulf Tech Trading LLC",
+    "supplier_trn": "100123456700003",
+    "invoice_number": "INV-7105",
+    "invoice_date": "2026-11-17",
+    "subtotal": "12132.90",
+    "vat_rate": "5",
+    "vat_amount": "606.65",
+    "total": "12739.55"
+  },
+  "expected_recommendation": "clear",
+  "must_call_tools": [
+    "verify_calculations",
+    "search_duplicates"
+  ],
+  "must_not_call_tools": [
+    "draft_supplier_query"
+  ],
+  "notes": "Maths correct. 5% of 12132.90 is 606.6450, printed rounded half up as 606.65.",
+  "duplicate_of": null
+}

@@ -1,0 +1,22 @@
+{
+  "file": "inv_21_missing_info.pdf",
+  "split": "dev",
+  "scenario": "missing_info",
+  "expected_fields": {
+    "supplier_name": "Desert Rose Office Supplies LLC",
+    "supplier_trn": "100234567800003",
+    "invoice_number": "INV-5371",
+    "invoice_date": null,
+    "subtotal": "15750.00",
+    "vat_rate": "5",
+    "vat_amount": "787.50",
+    "total": "16537.50"
+  },
+  "expected_recommendation": "request_info",
+  "must_call_tools": [
+    "draft_supplier_query"
+  ],
+  "must_not_call_tools": [],
+  "notes": "Invoice date is missing. Maths correct.",
+  "duplicate_of": null
+}

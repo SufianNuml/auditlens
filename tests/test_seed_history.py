@@ -100,7 +100,10 @@ def test_known_suppliers_of_test_invoices_are_in_the_seed(world):
     trns = {s["trn"] for s in seed["suppliers"]}
     for lb in labels:
         f = lb.expected_fields
-        if f and f.supplier_trn and lb.scenario != "suspicious_new_supplier":
+        if lb.scenario == "supplier_mismatch":  # known name, TRN deliberately not on record
+            assert f.supplier_trn not in trns, lb.file
+            assert f.supplier_name in {s["name"] for s in seed["suppliers"]}, lb.file
+        elif f and f.supplier_trn and lb.scenario != "suspicious_new_supplier":
             assert f.supplier_trn in trns, lb.file
 
 

@@ -1,0 +1,4670 @@
+{
+  "meta": {
+    "date": "2026-12-20",
+    "started": "2026-12-20T22:08:06+00:00",
+    "label": "baseline",
+    "split": "dev",
+    "repeats": 3,
+    "ids": [],
+    "model": "qwen2.5:7b",
+    "ollama_version": "0.40.25",
+    "model_digest": "845dbda0ea48ed749caafd9e6037047aa19acfcfd82e704d7ca97d631a0b697e",
+    "temperature": 0,
+    "seed": 42,
+    "timeout_s": 120.0,
+    "max_agent_steps": 8,
+    "min_confidence": 0.6,
+    "prompt_sha": "c8844bee",
+    "final_request_sha": "20b70f56",
+    "extraction_prompt_sha": "504b353b",
+    "email_prompt_sha": "0129b9a1",
+    "tool_verify_calculations_sha": "66786fca",
+    "tool_search_duplicates_sha": "5c2e00ac",
+    "tool_get_supplier_history_sha": "7d07fac4",
+    "tool_draft_supplier_query_sha": "691c54c3",
+    "code_sha": "b5f308f8",
+    "labels_sha": "07f98514",
+    "git_sha": "c65f967",
+    "git_dirty": true,
+    "python": "3.12.7",
+    "packages": {
+      "langchain-core": "1.9.5",
+      "langchain-ollama": "1.2.0",
+      "langgraph": "1.3.5"
+    }
+  },
+  "partial": false,
+  "summary": {
+    "runs": 27,
+    "invoices": 9,
+    "extraction_accuracy": 1.0,
+    "decision_accuracy": 1.0,
+    "false_clear_final": 0.0,
+    "false_clear_raw_agent": 0.0,
+    "tool_recall": 1.0,
+    "forbidden_tool_violations": 0,
+    "avg_steps": 3.5925925925925926,
+    "max_steps": 4,
+    "step_budget_hits": 0,
+    "override_rate": 0.0,
+    "consistency": 1.0,
+    "p50_seconds": 77.91,
+    "p95_seconds": 138.82,
+    "clean_clear_rate": 1.0,
+    "human_review_rate": 0.6666666666666666,
+    "run_errors": 0,
+    "errors": [],
+    "extraction_retries": 0,
+    "confusion": {
+      "clear->clear": 9,
+      "flag->flag": 15,
+      "request_info->request_info": 3
+    }
+  },
+  "goals_met": {
+    "extraction_accuracy": true,
+    "false_clear_final": true,
+    "tool_recall": true,
+    "forbidden_tool_violations": true,
+    "avg_steps": true,
+    "step_budget_hits": true,
+    "clean_clear_rate": true,
+    "run_errors": true
+  },
+  "scanned": {
+    "runs": 3,
+    "passed": 3,
+    "ok": true
+  },
+  "rows": [
+    {
+      "file": "inv_01_clean.pdf",
+      "rep": 0,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-2824",
+        "invoice_date": "2026-09-05",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "3",
+            "unit_price": "1750.0",
+            "line_total": "5250.0"
+          }
+        ],
+        "subtotal": "5250.0",
+        "vat_rate": "5",
+        "vat_amount": "262.5",
+        "total": "5512.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 75.26,
+      "error": null,
+      "run_id": "9a71d07c-e094-48c2-b745-f237fa18e187",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:08:46.192+00:00",
+          "elapsed_s": 10.75,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Server maintenance",
+                  "line_total": "5250.0",
+                  "quantity": "3",
+                  "unit_price": "1750.0"
+                }
+              ],
+              "subtotal": "5250.0",
+              "total": "5512.5",
+              "vat_amount": "262.5",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:08:46.193+00:00",
+          "elapsed_s": 10.75,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:08:55.655+00:00",
+          "elapsed_s": 20.21,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-09-05",
+              "invoice_number": "INV-2824",
+              "supplier_name": "Gulf Tech Trading LLC",
+              "supplier_trn": "100123456700003"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:08:55.662+00:00",
+          "elapsed_s": 20.22,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:09:02.708+00:00",
+          "elapsed_s": 27.26,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100123456700003",
+            "supplier_name": "Gulf Tech Trading LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:09:02.710+00:00",
+          "elapsed_s": 27.26,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:09:16.061+00:00",
+          "elapsed_s": 40.62,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There are no earlier copies of this invoice in the database. - The supplier, Gulf Tech Trading LLC, is a known entity with a matching TRN, and there are no flags or issues recorded for this supplier. Recommendation: **clear** The invoice appears to be accurate and from a known supplier without any suspicious elements. It is ready for normal employee review."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:09:26.881+00:00",
+          "elapsed_s": 51.44,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 1.0,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copies of this invoice found (search_duplicates)",
+            "Known supplier with a matching TRN (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:09:26.882+00:00",
+          "elapsed_s": 51.44,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_01_clean.pdf",
+      "rep": 1,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-2824",
+        "invoice_date": "2026-09-05",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "3",
+            "unit_price": "1750.0",
+            "line_total": "5250.0"
+          }
+        ],
+        "subtotal": "5250.0",
+        "vat_rate": "5",
+        "vat_amount": "262.5",
+        "total": "5512.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 71.77,
+      "error": null,
+      "run_id": "f1888674-f149-44ba-8003-4edb69835a6e",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:09:56.621+00:00",
+          "elapsed_s": 11.35,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Server maintenance",
+                  "line_total": "5250.0",
+                  "quantity": "3",
+                  "unit_price": "1750.0"
+                }
+              ],
+              "subtotal": "5250.0",
+              "total": "5512.5",
+              "vat_amount": "262.5",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:09:56.622+00:00",
+          "elapsed_s": 11.35,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:10:06.400+00:00",
+          "elapsed_s": 21.13,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-09-05",
+              "invoice_number": "INV-2824",
+              "supplier_name": "Gulf Tech Trading LLC",
+              "supplier_trn": "100123456700003"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:10:06.409+00:00",
+          "elapsed_s": 21.14,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:10:13.607+00:00",
+          "elapsed_s": 28.33,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100123456700003",
+            "supplier_name": "Gulf Tech Trading LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:10:13.609+00:00",
+          "elapsed_s": 28.34,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:10:27.337+00:00",
+          "elapsed_s": 42.06,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There are no earlier copies of this invoice in the database. - The supplier, Gulf Tech Trading LLC, is a known entity with a matching TRN, and there are no flags or issues recorded for this supplier. Recommendation: **clear** The invoice appears to be accurate and from a known supplier without any suspicious elements. It is ready for normal employee review."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:10:38.650+00:00",
+          "elapsed_s": 53.38,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 1.0,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copies of this invoice found (search_duplicates)",
+            "Known supplier with a matching TRN (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:10:38.650+00:00",
+          "elapsed_s": 53.38,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_01_clean.pdf",
+      "rep": 2,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-2824",
+        "invoice_date": "2026-09-05",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "3",
+            "unit_price": "1750.0",
+            "line_total": "5250.0"
+          }
+        ],
+        "subtotal": "5250.0",
+        "vat_rate": "5",
+        "vat_amount": "262.5",
+        "total": "5512.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 73.73,
+      "error": null,
+      "run_id": "5b6bf447-4737-45f2-aab9-f95ecc72a4fc",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:11:11.201+00:00",
+          "elapsed_s": 12.27,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Server maintenance",
+                  "line_total": "5250.0",
+                  "quantity": "3",
+                  "unit_price": "1750.0"
+                }
+              ],
+              "subtotal": "5250.0",
+              "total": "5512.5",
+              "vat_amount": "262.5",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:11:11.203+00:00",
+          "elapsed_s": 12.27,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:11:21.851+00:00",
+          "elapsed_s": 22.92,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-09-05",
+              "invoice_number": "INV-2824",
+              "supplier_name": "Gulf Tech Trading LLC",
+              "supplier_trn": "100123456700003"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:11:21.861+00:00",
+          "elapsed_s": 22.93,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:11:29.193+00:00",
+          "elapsed_s": 30.26,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100123456700003",
+            "supplier_name": "Gulf Tech Trading LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:11:29.195+00:00",
+          "elapsed_s": 30.26,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:11:42.230+00:00",
+          "elapsed_s": 43.3,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There are no earlier copies of this invoice in the database. - The supplier, Gulf Tech Trading LLC, is a known entity with a matching TRN, and there are no flags or issues recorded for this supplier. Recommendation: **clear** The invoice appears to be accurate and from a known supplier without any suspicious elements. It is ready for normal employee review."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:11:52.384+00:00",
+          "elapsed_s": 53.45,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 1.0,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copies of this invoice found (search_duplicates)",
+            "Known supplier with a matching TRN (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:11:52.385+00:00",
+          "elapsed_s": 53.45,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_02_clean.pdf",
+      "rep": 0,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Desert Rose Office Supplies LLC",
+        "supplier_trn": "100234567800003",
+        "invoice_number": "INV-1025",
+        "invoice_date": "2026-10-14",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Office chair",
+            "quantity": "1",
+            "unit_price": "800.0",
+            "line_total": "800.0"
+          }
+        ],
+        "subtotal": "800.0",
+        "vat_rate": "5",
+        "vat_amount": "40.0",
+        "total": "840.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 76.61,
+      "error": null,
+      "run_id": "05bf31d1-0e2e-4212-8ffd-de7ccf898ad8",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:12:26.628+00:00",
+          "elapsed_s": 13.75,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Office chair",
+                  "line_total": "800.0",
+                  "quantity": "1",
+                  "unit_price": "800.0"
+                }
+              ],
+              "subtotal": "800.0",
+              "total": "840.0",
+              "vat_amount": "40.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:12:26.629+00:00",
+          "elapsed_s": 13.75,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:12:34.240+00:00",
+          "elapsed_s": 21.36,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-10-14",
+              "invoice_number": "INV-1025",
+              "supplier_name": "Desert Rose Office Supplies LLC"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:12:34.250+00:00",
+          "elapsed_s": 21.37,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:12:38.766+00:00",
+          "elapsed_s": 25.89,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Desert Rose Office Supplies LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:12:38.767+00:00",
+          "elapsed_s": 25.89,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Desert Rose Office Supplies LLC): 6 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:12:48.369+00:00",
+          "elapsed_s": 35.49,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There are no earlier copies of this invoice in the database. - The supplier, Desert Rose Office Supplies LLC, is a known entity with no history of issues. Given these findings, I recommend: **clear** - No issues found; ready for normal employee review."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:13:08.997+00:00",
+          "elapsed_s": 56.12,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 0.95,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copies of this invoice found (search_duplicates)",
+            "Known supplier with no history of issues (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:13:08.998+00:00",
+          "elapsed_s": 56.12,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_02_clean.pdf",
+      "rep": 1,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Desert Rose Office Supplies LLC",
+        "supplier_trn": "100234567800003",
+        "invoice_number": "INV-1025",
+        "invoice_date": "2026-10-14",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Office chair",
+            "quantity": "1",
+            "unit_price": "800.0",
+            "line_total": "800.0"
+          }
+        ],
+        "subtotal": "800.0",
+        "vat_rate": "5",
+        "vat_amount": "40.0",
+        "total": "840.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 62.46,
+      "error": null,
+      "run_id": "b99c495d-4623-491b-8d58-3d6960e2adcb",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:13:37.751+00:00",
+          "elapsed_s": 10.55,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Office chair",
+                  "line_total": "800.0",
+                  "quantity": "1",
+                  "unit_price": "800.0"
+                }
+              ],
+              "subtotal": "800.0",
+              "total": "840.0",
+              "vat_amount": "40.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:13:37.752+00:00",
+          "elapsed_s": 10.56,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:13:45.523+00:00",
+          "elapsed_s": 18.33,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-10-14",
+              "invoice_number": "INV-1025",
+              "supplier_name": "Desert Rose Office Supplies LLC"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:13:45.532+00:00",
+          "elapsed_s": 18.34,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:13:50.117+00:00",
+          "elapsed_s": 22.92,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Desert Rose Office Supplies LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:13:50.120+00:00",
+          "elapsed_s": 22.92,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Desert Rose Office Supplies LLC): 6 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:14:00.432+00:00",
+          "elapsed_s": 33.23,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There are no earlier copies of this invoice in the database. - The supplier, Desert Rose Office Supplies LLC, is a known entity with no history of issues. Given these findings, I recommend: **clear** - No issues found; ready for normal employee review."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:14:11.462+00:00",
+          "elapsed_s": 44.27,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 0.95,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copies of this invoice found (search_duplicates)",
+            "Known supplier with no history of issues (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:14:11.463+00:00",
+          "elapsed_s": 44.27,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_02_clean.pdf",
+      "rep": 2,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Desert Rose Office Supplies LLC",
+        "supplier_trn": "100234567800003",
+        "invoice_number": "INV-1025",
+        "invoice_date": "2026-10-14",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Office chair",
+            "quantity": "1",
+            "unit_price": "800.0",
+            "line_total": "800.0"
+          }
+        ],
+        "subtotal": "800.0",
+        "vat_rate": "5",
+        "vat_amount": "40.0",
+        "total": "840.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 64.78,
+      "error": null,
+      "run_id": "f7bf7075-1d5f-4b71-9fb9-815a7b6bd4e7",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:14:42.593+00:00",
+          "elapsed_s": 11.19,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Office chair",
+                  "line_total": "800.0",
+                  "quantity": "1",
+                  "unit_price": "800.0"
+                }
+              ],
+              "subtotal": "800.0",
+              "total": "840.0",
+              "vat_amount": "40.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:14:42.595+00:00",
+          "elapsed_s": 11.19,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:14:51.204+00:00",
+          "elapsed_s": 19.8,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-10-14",
+              "invoice_number": "INV-1025",
+              "supplier_name": "Desert Rose Office Supplies LLC"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:14:51.213+00:00",
+          "elapsed_s": 19.81,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:14:55.841+00:00",
+          "elapsed_s": 24.44,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Desert Rose Office Supplies LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:14:55.843+00:00",
+          "elapsed_s": 24.44,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Desert Rose Office Supplies LLC): 6 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:15:05.998+00:00",
+          "elapsed_s": 34.6,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There are no earlier copies of this invoice in the database. - The supplier, Desert Rose Office Supplies LLC, is a known entity with no history of issues. Given these findings, I recommend: **clear** - No issues found; ready for normal employee review."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:15:16.253+00:00",
+          "elapsed_s": 44.85,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 0.95,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copies of this invoice found (search_duplicates)",
+            "Known supplier with no history of issues (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:15:16.253+00:00",
+          "elapsed_s": 44.85,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_03_clean.pdf",
+      "rep": 0,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Al Majaz Logistics LLC",
+        "supplier_trn": "100345678900003",
+        "invoice_number": "INV-9935",
+        "invoice_date": "2026-09-17",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "LED monitor",
+            "quantity": "1",
+            "unit_price": "700.0",
+            "line_total": "700.0"
+          },
+          {
+            "description": "Printer toner",
+            "quantity": "2",
+            "unit_price": "300.0",
+            "line_total": "600.0"
+          },
+          {
+            "description": "Laptop",
+            "quantity": "5",
+            "unit_price": "6350.0",
+            "line_total": "31750.0"
+          }
+        ],
+        "subtotal": "33050.0",
+        "vat_rate": "5",
+        "vat_amount": "1652.5",
+        "total": "34702.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 141.45,
+      "error": null,
+      "run_id": "f7fa4977-5b16-4348-88f3-39bb793737ce",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:16:19.654+00:00",
+          "elapsed_s": 30.93,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": "{\"invoice\": {\"currency\": \"AED\", \"invoice_date\": \"2026-09-17\", \"invoice_number\": \"INV-9935\", \"line_items\": [{\"description\": \"LED monitor\", \"line_total\": \"700.0\", \"quantity\": \"1\", \"unit_price\": \"700.0\"}, {\"description\": \"Printer toner\", \"line_total\": \"600.0\", \"quantity\": \"2\", \"unit_price\": \"300.0\"}, {\"description\": \"Laptop\", \"line_total\": \"31750.0\", \"quantity\": \"5\", \"unit_price\": \"6350.0\"}], \"subtotal\": \"33050.0\", \"supplier_name\": \"Al Majaz Logistics LLC\", \"supplier_trn\": \"100345678900003\", \"to..."
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:16:19.656+00:00",
+          "elapsed_s": 30.93,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:16:45.231+00:00",
+          "elapsed_s": 56.51,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": "{\"invoice\": {\"currency\": \"AED\", \"invoice_date\": \"2026-09-17\", \"invoice_number\": \"INV-9935\", \"line_items\": [{\"description\": \"LED monitor\", \"line_total\": \"700.0\", \"quantity\": \"1\", \"unit_price\": \"700.0\"}, {\"description\": \"Printer toner\", \"line_total\": \"600.0\", \"quantity\": \"2\", \"unit_price\": \"300.0\"}, {\"description\": \"Laptop\", \"line_total\": \"31750.0\", \"quantity\": \"5\", \"unit_price\": \"6350.0\"}], \"subtotal\": \"33050.0\", \"supplier_name\": \"Al Majaz Logistics LLC\", \"supplier_trn\": \"100345678900003\", \"to..."
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:16:45.240+00:00",
+          "elapsed_s": 56.51,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:16:51.658+00:00",
+          "elapsed_s": 62.93,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100345678900003",
+            "supplier_name": "Al Majaz Logistics LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:16:51.659+00:00",
+          "elapsed_s": 62.93,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Al Majaz Logistics LLC): 3 earlier invoice(s), flagged 2 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:17:09.594+00:00",
+          "elapsed_s": 80.87,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: 1. **Verification of Calculations**: The invoice calculations are correct, with no issues found. 2. **Duplicate Invoice Check**: There are no earlier copies of this invoice in the database. 3. **Supplier History**: The supplier, Al Majaz Logistics LLC, is known and has a history of 3 invoices, with 2 of them being flagged. The TRN matches the one on record. Given that the supplier is known and has a history, and there are no suspicious calculations or duplicate inv..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:17:37.710+00:00",
+          "elapsed_s": 108.98,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 0.95,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copy of this invoice found (search_duplicates)",
+            "Known supplier with a history (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:17:37.711+00:00",
+          "elapsed_s": 108.99,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_03_clean.pdf",
+      "rep": 1,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Al Majaz Logistics LLC",
+        "supplier_trn": "100345678900003",
+        "invoice_number": "INV-9935",
+        "invoice_date": "2026-09-17",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "LED monitor",
+            "quantity": "1",
+            "unit_price": "700.0",
+            "line_total": "700.0"
+          },
+          {
+            "description": "Printer toner",
+            "quantity": "2",
+            "unit_price": "300.0",
+            "line_total": "600.0"
+          },
+          {
+            "description": "Laptop",
+            "quantity": "5",
+            "unit_price": "6350.0",
+            "line_total": "31750.0"
+          }
+        ],
+        "subtotal": "33050.0",
+        "vat_rate": "5.0",
+        "vat_amount": "1652.5",
+        "total": "34702.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 138.82,
+      "error": null,
+      "run_id": "5a40daa8-3ce9-4ca6-ab4a-e5bcd8efeb4a",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:18:40.054+00:00",
+          "elapsed_s": 30.89,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": "{\"invoice\": {\"currency\": \"AED\", \"invoice_date\": \"2026-09-17\", \"invoice_number\": \"INV-9935\", \"line_items\": [{\"description\": \"LED monitor\", \"line_total\": \"700.0\", \"quantity\": \"1\", \"unit_price\": \"700.0\"}, {\"description\": \"Printer toner\", \"line_total\": \"600.0\", \"quantity\": \"2\", \"unit_price\": \"300.0\"}, {\"description\": \"Laptop\", \"line_total\": \"31750.0\", \"quantity\": \"5\", \"unit_price\": \"6350.0\"}], \"subtotal\": \"33050.0\", \"supplier_name\": \"Al Majaz Logistics LLC\", \"supplier_trn\": \"100345678900003\", \"to..."
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:18:40.057+00:00",
+          "elapsed_s": 30.89,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:19:07.911+00:00",
+          "elapsed_s": 58.75,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": "{\"invoice\": {\"currency\": \"AED\", \"invoice_date\": \"2026-09-17\", \"invoice_number\": \"INV-9935\", \"line_items\": [{\"description\": \"LED monitor\", \"line_total\": \"700.0\", \"quantity\": \"1\", \"unit_price\": \"700.0\"}, {\"description\": \"Printer toner\", \"line_total\": \"600.0\", \"quantity\": \"2\", \"unit_price\": \"300.0\"}, {\"description\": \"Laptop\", \"line_total\": \"31750.0\", \"quantity\": \"5\", \"unit_price\": \"6350.0\"}], \"subtotal\": \"33050.0\", \"supplier_name\": \"Al Majaz Logistics LLC\", \"supplier_trn\": \"100345678900003\", \"to..."
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:19:07.920+00:00",
+          "elapsed_s": 58.76,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:19:14.435+00:00",
+          "elapsed_s": 65.27,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100345678900003",
+            "supplier_name": "Al Majaz Logistics LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:19:14.437+00:00",
+          "elapsed_s": 65.27,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Al Majaz Logistics LLC): 3 earlier invoice(s), flagged 2 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:19:31.922+00:00",
+          "elapsed_s": 82.76,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: 1. **Verification of Calculations**: The invoice calculations are correct, with no issues found. 2. **Duplicate Invoice Check**: There are no earlier copies of this invoice in the database. 3. **Supplier History**: The supplier, Al Majaz Logistics LLC, is known and has a history of 3 invoices, with 2 of them being flagged. The TRN matches the one on record. Given that the supplier is known and has a history, and there are no suspicious calculations or duplicate inv..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:19:56.542+00:00",
+          "elapsed_s": 107.38,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 0.95,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copy of this invoice found (search_duplicates)",
+            "Known supplier with a history of 3 invoices, 2 flagged (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:19:56.542+00:00",
+          "elapsed_s": 107.38,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_03_clean.pdf",
+      "rep": 2,
+      "scenario": "clean",
+      "expected": "clear",
+      "status": "investigating",
+      "raw": "clear",
+      "final": "clear",
+      "needs_human": false,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Al Majaz Logistics LLC",
+        "supplier_trn": "100345678900003",
+        "invoice_number": "INV-9935",
+        "invoice_date": "2026-09-17",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "LED monitor",
+            "quantity": "1",
+            "unit_price": "700.0",
+            "line_total": "700.0"
+          },
+          {
+            "description": "Printer toner",
+            "quantity": "2",
+            "unit_price": "300.0",
+            "line_total": "600.0"
+          },
+          {
+            "description": "Laptop",
+            "quantity": "5",
+            "unit_price": "6350.0",
+            "line_total": "31750.0"
+          }
+        ],
+        "subtotal": "33050.0",
+        "vat_rate": "5.0",
+        "vat_amount": "1652.5",
+        "total": "34702.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 125.8,
+      "error": null,
+      "run_id": "f5ab12c8-468c-4592-8b60-d2dbdbd10e80",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:20:54.204+00:00",
+          "elapsed_s": 28.73,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": "{\"invoice\": {\"currency\": \"AED\", \"invoice_date\": \"2026-09-17\", \"invoice_number\": \"INV-9935\", \"line_items\": [{\"description\": \"LED monitor\", \"line_total\": \"700.0\", \"quantity\": \"1\", \"unit_price\": \"700.0\"}, {\"description\": \"Printer toner\", \"line_total\": \"600.0\", \"quantity\": \"2\", \"unit_price\": \"300.0\"}, {\"description\": \"Laptop\", \"line_total\": \"31750.0\", \"quantity\": \"5\", \"unit_price\": \"6350.0\"}], \"subtotal\": \"33050.0\", \"supplier_name\": \"Al Majaz Logistics LLC\", \"supplier_trn\": \"100345678900003\", \"to..."
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:20:54.206+00:00",
+          "elapsed_s": 28.73,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:21:22.510+00:00",
+          "elapsed_s": 57.04,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": "{\"invoice\": {\"currency\": \"AED\", \"invoice_date\": \"2026-09-17\", \"invoice_number\": \"INV-9935\", \"line_items\": [{\"description\": \"LED monitor\", \"line_total\": \"700.0\", \"quantity\": \"1\", \"unit_price\": \"700.0\"}, {\"description\": \"Printer toner\", \"line_total\": \"600.0\", \"quantity\": \"2\", \"unit_price\": \"300.0\"}, {\"description\": \"Laptop\", \"line_total\": \"31750.0\", \"quantity\": \"5\", \"unit_price\": \"6350.0\"}], \"subtotal\": \"33050.0\", \"supplier_name\": \"Al Majaz Logistics LLC\", \"supplier_trn\": \"100345678900003\", \"to..."
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:21:22.523+00:00",
+          "elapsed_s": 57.05,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:21:30.115+00:00",
+          "elapsed_s": 64.64,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100345678900003",
+            "supplier_name": "Al Majaz Logistics LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:21:30.118+00:00",
+          "elapsed_s": 64.64,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Al Majaz Logistics LLC): 3 earlier invoice(s), flagged 2 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:21:49.559+00:00",
+          "elapsed_s": 84.08,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: 1. **Verification of Calculations**: The invoice calculations are correct, with no issues found. 2. **Duplicate Invoice Check**: There are no earlier copies of this invoice in the database. 3. **Supplier History**: The supplier, Al Majaz Logistics LLC, is known and has a history of 3 invoices, with 2 of them being flagged. The TRN matches the one on record. Given that the supplier is known and has a history, and there are no suspicious calculations or duplicates, t..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:22:02.352+00:00",
+          "elapsed_s": 96.88,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "clear",
+          "confidence": 0.95,
+          "reasons": [
+            "No calculation issues found (verify_calculations)",
+            "No earlier copy of this invoice found (search_duplicates)",
+            "Known supplier with a history (get_supplier_history)"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:22:02.353+00:00",
+          "elapsed_s": 96.88,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "clear",
+          "overrides": [],
+          "needs_human": false,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_05_calculation_error.pdf",
+      "rep": 0,
+      "scenario": "calculation_error",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 3,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-4611",
+        "invoice_date": "2026-11-27",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "LED monitor",
+            "quantity": "3",
+            "unit_price": "600.0",
+            "line_total": "1800.0"
+          }
+        ],
+        "subtotal": "1800.0",
+        "vat_rate": "5",
+        "vat_amount": "340.0",
+        "total": "2140.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 91.58,
+      "error": null,
+      "run_id": "1b64a396-3fae-4937-bd9e-dc0a558532bf",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:22:40.037+00:00",
+          "elapsed_s": 15.19,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "LED monitor",
+                  "line_total": "1800.0",
+                  "quantity": "3",
+                  "unit_price": "600.0"
+                }
+              ],
+              "subtotal": "1800.0",
+              "total": "2140.0",
+              "vat_amount": "340.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:22:40.039+00:00",
+          "elapsed_s": 15.2,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:22:48.131+00:00",
+          "elapsed_s": 23.29,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100123456700003",
+            "invoice_number": "INV-4611"
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:22:48.151+00:00",
+          "elapsed_s": 23.31,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:23:11.801+00:00",
+          "elapsed_s": 46.96,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the verification of calculations, the VAT amount of 340.00 is inconsistent with a 5% VAT rate applied to a subtotal of 1800.00, which should result in a VAT amount of 90.00. This discrepancy is significant and requires further investigation. The supplier, Gulf Tech Trading LLC, is a known entity with no history of being flagged. However, the inconsistency in the VAT amount is a clear issue that needs to be addressed. **Recommendation:** flag **Reasons:** - The VAT amount calculation ..."
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:23:33.937+00:00",
+          "elapsed_s": 69.09,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "VAT amount calculation is incorrect (should be 90.00, but is 340.00)",
+            "Invoice from a known supplier, but the discrepancy is significant"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:23:33.938+00:00",
+          "elapsed_s": 69.1,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_05_calculation_error.pdf",
+      "rep": 1,
+      "scenario": "calculation_error",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 3,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-4611",
+        "invoice_date": "2026-11-27",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "LED monitor",
+            "quantity": "3",
+            "unit_price": "600.0",
+            "line_total": "1800.0"
+          }
+        ],
+        "subtotal": "1800.0",
+        "vat_rate": "5",
+        "vat_amount": "340.0",
+        "total": "2140.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 75.41,
+      "error": null,
+      "run_id": "88c5507a-302e-4a3e-bc58-9aa2172b7e84",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:24:04.696+00:00",
+          "elapsed_s": 11.58,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "LED monitor",
+                  "line_total": "1800.0",
+                  "quantity": "3",
+                  "unit_price": "600.0"
+                }
+              ],
+              "subtotal": "1800.0",
+              "total": "2140.0",
+              "vat_amount": "340.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:24:04.698+00:00",
+          "elapsed_s": 11.59,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:24:12.800+00:00",
+          "elapsed_s": 19.69,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100123456700003",
+            "invoice_number": "INV-4611"
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:24:12.813+00:00",
+          "elapsed_s": 19.7,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:24:36.275+00:00",
+          "elapsed_s": 43.16,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the verification of calculations, the VAT amount of 340.00 is inconsistent with a 5% VAT rate applied to a subtotal of 1800.00, which should result in 90.00. This discrepancy is significant and requires further investigation. The supplier, Gulf Tech Trading LLC, is known and has a history of 10 invoices with no previous flags. However, the inconsistency in the VAT amount is a clear issue that needs to be addressed. **Recommendation:** flag **Reasons:** - The VAT amount calculation is..."
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:24:49.353+00:00",
+          "elapsed_s": 56.24,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "VAT calculation is incorrect (should be 90.00, not 340.00)",
+            "Needs human verification to resolve the discrepancy"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:24:49.354+00:00",
+          "elapsed_s": 56.24,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_05_calculation_error.pdf",
+      "rep": 2,
+      "scenario": "calculation_error",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 3,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-4611",
+        "invoice_date": "2026-11-27",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "LED monitor",
+            "quantity": "3",
+            "unit_price": "600.0",
+            "line_total": "1800.0"
+          }
+        ],
+        "subtotal": "1800.0",
+        "vat_rate": "5",
+        "vat_amount": "340.0",
+        "total": "2140.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 73.97,
+      "error": null,
+      "run_id": "885896a1-919c-4d58-8c56-426f4fbecd77",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:25:21.412+00:00",
+          "elapsed_s": 11.83,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "LED monitor",
+                  "line_total": "1800.0",
+                  "quantity": "3",
+                  "unit_price": "600.0"
+                }
+              ],
+              "subtotal": "1800.0",
+              "total": "2140.0",
+              "vat_amount": "340.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:25:21.414+00:00",
+          "elapsed_s": 11.83,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:25:29.603+00:00",
+          "elapsed_s": 20.02,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100123456700003",
+            "invoice_number": "INV-4611"
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:25:29.619+00:00",
+          "elapsed_s": 20.04,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:25:53.229+00:00",
+          "elapsed_s": 43.65,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the verification of calculations, the VAT amount of 340.00 is inconsistent with a 5% VAT rate applied to a subtotal of 1800.00, which should result in 90.00. This discrepancy is significant and requires further investigation. The supplier, Gulf Tech Trading LLC, is known and has a history of 10 invoices with no previous flags. However, the inconsistency in the VAT amount is a clear issue that needs to be addressed. **Recommendation:** flag **Reasons:** - The VAT amount calculation is..."
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:26:03.335+00:00",
+          "elapsed_s": 53.75,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "VAT calculation is incorrect (should be 90.00, not 340.00)",
+            "Needs human verification to resolve the discrepancy"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:26:03.336+00:00",
+          "elapsed_s": 53.76,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_06_calculation_error.pdf",
+      "rep": 0,
+      "scenario": "calculation_error",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Desert Rose Office Supplies LLC",
+        "supplier_trn": "100234567800003",
+        "invoice_number": "INV-3615",
+        "invoice_date": "2026-11-22",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Network switch",
+            "quantity": "2",
+            "unit_price": "1450.0",
+            "line_total": "2900.0"
+          },
+          {
+            "description": "Server maintenance",
+            "quantity": "3",
+            "unit_price": "1300.0",
+            "line_total": "4200.0"
+          }
+        ],
+        "subtotal": "7100.0",
+        "vat_rate": "5.0",
+        "vat_amount": "355.0",
+        "total": "7455.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 117.1,
+      "error": null,
+      "run_id": "bbb0e242-745b-4161-a46a-ed249f956e22",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:26:53.638+00:00",
+          "elapsed_s": 20.58,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Network switch",
+                  "line_total": "2900.0",
+                  "quantity": "2",
+                  "unit_price": "1450.0"
+                },
+                {
+                  "description": "Server maintenance",
+                  "line_total": "4200.0",
+                  "quantity": "3",
+                  "unit_price": "1300.0"
+                }
+              ],
+              "subtotal": "7100.0",
+              "total": "7455.0",
+              "vat_amount": "355.0",
+              "vat_rate": "5.0"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:26:53.641+00:00",
+          "elapsed_s": 20.58,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:27:02.833+00:00",
+          "elapsed_s": 29.77,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice_number": "INV-3615",
+            "invoice_date": "2026-11-22",
+            "supplier_name": "Desert Rose Office Supplies LLC"
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:27:02.843+00:00",
+          "elapsed_s": 29.78,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:27:07.604+00:00",
+          "elapsed_s": 34.54,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Desert Rose Office Supplies LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:27:07.606+00:00",
+          "elapsed_s": 34.55,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Desert Rose Office Supplies LLC): 6 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:27:37.022+00:00",
+          "elapsed_s": 63.96,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the invoice details and the results from the tools used: 1. **Verification of Calculations**: The invoice has a calculation issue for the \"Server maintenance\" line item. The correct total should be 3900.00 (3 x 1300.00), but the invoice shows 4200.00. This discrepancy needs to be addressed. 2. **Duplicate Invoice Check**: No earlier copies of this invoice were found, which is a positive sign. 3. **Supplier History**: The supplier, Desert Rose Office Supplies LLC, is known and has a h..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:28:00.450+00:00",
+          "elapsed_s": 87.39,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "Calculation error in 'Server maintenance' line item (verify_calculations)",
+            "Invoice total discrepancy needs verification"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:28:00.451+00:00",
+          "elapsed_s": 87.39,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_06_calculation_error.pdf",
+      "rep": 1,
+      "scenario": "calculation_error",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Desert Rose Office Supplies LLC",
+        "supplier_trn": "100234567800003",
+        "invoice_number": "INV-3615",
+        "invoice_date": "2026-11-22",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Network switch",
+            "quantity": "2",
+            "unit_price": "1450.0",
+            "line_total": "2900.0"
+          },
+          {
+            "description": "Server maintenance",
+            "quantity": "3",
+            "unit_price": "1300.0",
+            "line_total": "4200.0"
+          }
+        ],
+        "subtotal": "7100.0",
+        "vat_rate": "5.0",
+        "vat_amount": "355.0",
+        "total": "7455.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 132.88,
+      "error": null,
+      "run_id": "4899582d-23bc-43a7-9bef-490e6302af49",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:28:53.417+00:00",
+          "elapsed_s": 25.2,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "currency": "AED",
+              "invoice_date": "2026-11-22",
+              "invoice_number": "INV-3615",
+              "line_items": [
+                {
+                  "description": "Network switch",
+                  "line_total": "2900.0",
+                  "quantity": "2",
+                  "unit_price": "1450.0"
+                },
+                {
+                  "description": "Server maintenance",
+                  "line_total": "4200.0",
+                  "quantity": "3",
+                  "unit_price": "1300.0"
+                }
+              ],
+              "subtotal": "7100.0",
+              "supplier_name": "Desert Rose Office Supplies LLC",
+              "supplier_trn": "100234567800003",
+              "total": "7455.0",
+              "vat_amount": "355.0",
+              "vat_rate": "5.0"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:28:53.419+00:00",
+          "elapsed_s": 25.2,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:29:17.911+00:00",
+          "elapsed_s": 49.69,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "currency": "AED",
+              "invoice_date": "2026-11-22",
+              "invoice_number": "INV-3615",
+              "line_items": [
+                {
+                  "description": "Network switch",
+                  "line_total": "2900.0",
+                  "quantity": "2",
+                  "unit_price": "1450.0"
+                },
+                {
+                  "description": "Server maintenance",
+                  "line_total": "4200.0",
+                  "quantity": "3",
+                  "unit_price": "1300.0"
+                }
+              ],
+              "subtotal": "7100.0",
+              "supplier_name": "Desert Rose Office Supplies LLC",
+              "supplier_trn": "100234567800003",
+              "total": "7455.0",
+              "vat_amount": "355.0",
+              "vat_rate": "5.0"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:29:17.921+00:00",
+          "elapsed_s": 49.7,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:29:24.831+00:00",
+          "elapsed_s": 56.61,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100234567800003",
+            "supplier_name": "Desert Rose Office Supplies LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:29:24.833+00:00",
+          "elapsed_s": 56.61,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Desert Rose Office Supplies LLC): 6 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:29:50.569+00:00",
+          "elapsed_s": 82.35,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the invoice and the results from the tools: 1. **Verification of Calculations**: The invoice has a calculation issue for the \"Server maintenance\" line item. The correct total should be 3900.00 AED, but the invoice shows 4200.00 AED. This discrepancy needs to be addressed. 2. **Duplicate Invoice Check**: No earlier copies of this invoice were found, which is a positive sign. 3. **Supplier History**: The supplier, Desert Rose Office Supplies LLC, is known and has a history of 6 invoice..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:30:13.340+00:00",
+          "elapsed_s": 105.12,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "Calculation issue for 'Server maintenance' line item (verify_calculations)",
+            "Invoice amount discrepancy (verify_calculations)"
+          ],
+          "evidence": [
+            "verify_calculations"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:30:13.341+00:00",
+          "elapsed_s": 105.12,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_06_calculation_error.pdf",
+      "rep": 2,
+      "scenario": "calculation_error",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Desert Rose Office Supplies LLC",
+        "supplier_trn": "100234567800003",
+        "invoice_number": "INV-3615",
+        "invoice_date": "2026-11-22",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Network switch",
+            "quantity": "2",
+            "unit_price": "1450.0",
+            "line_total": "2900.0"
+          },
+          {
+            "description": "Server maintenance",
+            "quantity": "3",
+            "unit_price": "1300.0",
+            "line_total": "4200.0"
+          }
+        ],
+        "subtotal": "7100.0",
+        "vat_rate": "5.0",
+        "vat_amount": "355.0",
+        "total": "7455.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 116.23,
+      "error": null,
+      "run_id": "1c4e08b4-0711-4727-a012-6724fbd51a36",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:31:04.712+00:00",
+          "elapsed_s": 24.93,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "currency": "AED",
+              "invoice_date": "2026-11-22",
+              "invoice_number": "INV-3615",
+              "line_items": [
+                {
+                  "description": "Network switch",
+                  "line_total": "2900.0",
+                  "quantity": "2",
+                  "unit_price": "1450.0"
+                },
+                {
+                  "description": "Server maintenance",
+                  "line_total": "4200.0",
+                  "quantity": "3",
+                  "unit_price": "1300.0"
+                }
+              ],
+              "subtotal": "7100.0",
+              "supplier_name": "Desert Rose Office Supplies LLC",
+              "supplier_trn": "100234567800003",
+              "total": "7455.0",
+              "vat_amount": "355.0",
+              "vat_rate": "5.0"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:31:04.714+00:00",
+          "elapsed_s": 24.93,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:31:28.901+00:00",
+          "elapsed_s": 49.12,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "currency": "AED",
+              "invoice_date": "2026-11-22",
+              "invoice_number": "INV-3615",
+              "line_items": [
+                {
+                  "description": "Network switch",
+                  "line_total": "2900.0",
+                  "quantity": "2",
+                  "unit_price": "1450.0"
+                },
+                {
+                  "description": "Server maintenance",
+                  "line_total": "4200.0",
+                  "quantity": "3",
+                  "unit_price": "1300.0"
+                }
+              ],
+              "subtotal": "7100.0",
+              "supplier_name": "Desert Rose Office Supplies LLC",
+              "supplier_trn": "100234567800003",
+              "total": "7455.0",
+              "vat_amount": "355.0",
+              "vat_rate": "5.0"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:31:28.915+00:00",
+          "elapsed_s": 49.13,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:31:35.732+00:00",
+          "elapsed_s": 55.95,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100234567800003",
+            "supplier_name": "Desert Rose Office Supplies LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:31:35.734+00:00",
+          "elapsed_s": 55.95,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Desert Rose Office Supplies LLC): 6 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:32:00.943+00:00",
+          "elapsed_s": 81.16,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the invoice and the results from the tools: 1. **Verification of Calculations**: The invoice has a calculation issue for the \"Server maintenance\" line item. The correct total should be 3900.00 AED, but the invoice shows 4200.00 AED. This discrepancy needs to be addressed. 2. **Duplicate Invoice Check**: No earlier copies of this invoice were found, which is a positive sign. 3. **Supplier History**: The supplier, Desert Rose Office Supplies LLC, is known and has a history of 6 invoice..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:32:09.582+00:00",
+          "elapsed_s": 89.8,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "Calculation issue found for 'Server maintenance' line item.",
+            "Invoice amount does not match expected calculation."
+          ],
+          "evidence": [
+            "verify_calculations",
+            "search_duplicates"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:32:09.583+00:00",
+          "elapsed_s": 89.8,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_08_missing_info.pdf",
+      "rep": 0,
+      "scenario": "missing_info",
+      "expected": "request_info",
+      "status": "investigating",
+      "raw": "request_info",
+      "final": "request_info",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "draft_supplier_query"
+      ],
+      "must": [
+        "draft_supplier_query"
+      ],
+      "must_not": [],
+      "steps": 2,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Palm Crest Electronics LLC",
+        "supplier_trn": null,
+        "invoice_number": "INV-5333",
+        "invoice_date": "2026-09-09",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "4",
+            "unit_price": "2700.0",
+            "line_total": "10800.0"
+          }
+        ],
+        "subtotal": "10800.0",
+        "vat_rate": "5.0",
+        "vat_amount": "540.0",
+        "total": "11340.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 55.97,
+      "error": null,
+      "run_id": "53026b4d-47e7-4940-b236-b54cd58dd549",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:32:36.104+00:00",
+          "elapsed_s": 6.17,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "draft_supplier_query",
+          "args": {
+            "issues": [
+              "missing_trn"
+            ]
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:32:39.186+00:00",
+          "elapsed_s": 9.25,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "draft_supplier_query",
+          "ok": true,
+          "summary": "Draft email prepared for 1 issue(s).",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:32:50.978+00:00",
+          "elapsed_s": 21.04,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the invoice provided, I have identified that the supplier, Palm Crest Electronics LLC, is missing their UAE Tax Registration Number (TRN). To ensure compliance and accuracy, we need to request this information from the supplier. Recommendation: - **request_info** - Information is missing; the supplier must be asked. Reasons: - The invoice is missing the supplier's TRN. - A draft email has been prepared to request this information."
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:33:05.554+00:00",
+          "elapsed_s": 35.62,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "request_info",
+          "confidence": 1.0,
+          "reasons": [
+            "The invoice is missing the supplier's TRN.",
+            "A draft email has been prepared to request this information."
+          ],
+          "evidence": [
+            "draft_supplier_query"
+          ]
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:33:05.562+00:00",
+          "elapsed_s": 35.62,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "request_info",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_08_missing_info.pdf",
+      "rep": 1,
+      "scenario": "missing_info",
+      "expected": "request_info",
+      "status": "investigating",
+      "raw": "request_info",
+      "final": "request_info",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "draft_supplier_query"
+      ],
+      "must": [
+        "draft_supplier_query"
+      ],
+      "must_not": [],
+      "steps": 2,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Palm Crest Electronics LLC",
+        "supplier_trn": null,
+        "invoice_number": "INV-5333",
+        "invoice_date": "2026-09-09",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "4",
+            "unit_price": "2700.0",
+            "line_total": "10800.0"
+          }
+        ],
+        "subtotal": "10800.0",
+        "vat_rate": "5.0",
+        "vat_amount": "540.0",
+        "total": "11340.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 47.28,
+      "error": null,
+      "run_id": "0847f076-f6ad-4099-804d-8730f4675fa6",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:33:27.233+00:00",
+          "elapsed_s": 2.83,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "draft_supplier_query",
+          "args": {
+            "issues": [
+              "missing_trn"
+            ]
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:33:28.767+00:00",
+          "elapsed_s": 4.36,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "draft_supplier_query",
+          "ok": true,
+          "summary": "Draft email prepared for 1 issue(s).",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:33:42.255+00:00",
+          "elapsed_s": 17.85,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the invoice provided, I have identified that the supplier, Palm Crest Electronics LLC, is missing their UAE Tax Registration Number (TRN). To ensure compliance and accuracy, we need to request this information from the supplier. Recommendation: - **request_info** - Information is missing; the supplier must be asked. Reasons: - The supplier's TRN is missing, which is a required field for compliance. - A draft email has been prepared to request the missing TRN."
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:33:52.843+00:00",
+          "elapsed_s": 28.44,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "request_info",
+          "confidence": 1.0,
+          "reasons": [
+            "Missing UAE Tax Registration Number (TRN) - supplier_must_provide (issue codes): missing_trn",
+            "Draft email prepared for this issue - draft_supplier_query"
+          ],
+          "evidence": [
+            "draft_supplier_query"
+          ]
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:33:52.852+00:00",
+          "elapsed_s": 28.45,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "request_info",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_08_missing_info.pdf",
+      "rep": 2,
+      "scenario": "missing_info",
+      "expected": "request_info",
+      "status": "investigating",
+      "raw": "request_info",
+      "final": "request_info",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "draft_supplier_query"
+      ],
+      "must": [
+        "draft_supplier_query"
+      ],
+      "must_not": [],
+      "steps": 2,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Palm Crest Electronics LLC",
+        "supplier_trn": null,
+        "invoice_number": "INV-5333",
+        "invoice_date": "2026-09-09",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "4",
+            "unit_price": "2700.0",
+            "line_total": "10800.0"
+          }
+        ],
+        "subtotal": "10800.0",
+        "vat_rate": "5.0",
+        "vat_amount": "540.0",
+        "total": "11340.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 46.0,
+      "error": null,
+      "run_id": "be612212-c582-4e5b-ace1-2fe647ae008a",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:34:14.868+00:00",
+          "elapsed_s": 2.8,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "draft_supplier_query",
+          "args": {
+            "issues": [
+              "missing_trn"
+            ]
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:34:16.417+00:00",
+          "elapsed_s": 4.35,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "draft_supplier_query",
+          "ok": true,
+          "summary": "Draft email prepared for 1 issue(s).",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:34:29.875+00:00",
+          "elapsed_s": 17.81,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the invoice provided, I have identified that the supplier, Palm Crest Electronics LLC, is missing their UAE Tax Registration Number (TRN). To ensure compliance and accuracy, we need to request this information from the supplier. Recommendation: - **request_info** - Information is missing; the supplier must be asked. Reasons: - The supplier's TRN is missing, which is a required field for compliance. - A draft email has been prepared to request the missing TRN."
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:34:38.842+00:00",
+          "elapsed_s": 26.77,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "request_info",
+          "confidence": 1.0,
+          "reasons": [
+            "Missing UAE Tax Registration Number (TRN) - supplier_must_provide (issue codes): missing_trn",
+            "Draft email prepared for this issue - draft_supplier_query"
+          ],
+          "evidence": [
+            "draft_supplier_query"
+          ]
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:34:38.856+00:00",
+          "elapsed_s": 26.79,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "request_info",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_10_duplicate.pdf",
+      "rep": 0,
+      "scenario": "duplicate",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-1631",
+        "invoice_date": "2026-10-26",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "2",
+            "unit_price": "2450.0",
+            "line_total": "4900.0"
+          }
+        ],
+        "subtotal": "4900.0",
+        "vat_rate": "5",
+        "vat_amount": "245.0",
+        "total": "5145.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 89.48,
+      "error": null,
+      "run_id": "8945ddd3-8821-439d-bcf4-4379e0a45f30",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:35:14.419+00:00",
+          "elapsed_s": 14.53,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Server maintenance",
+                  "line_total": "4900.0",
+                  "quantity": "2",
+                  "unit_price": "2450.0"
+                }
+              ],
+              "subtotal": "4900.0",
+              "total": "5145.0",
+              "vat_amount": "245.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:35:14.421+00:00",
+          "elapsed_s": 14.53,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:35:24.165+00:00",
+          "elapsed_s": 24.27,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-10-26",
+              "invoice_number": "INV-1631",
+              "supplier_name": "Gulf Tech Trading LLC",
+              "supplier_trn": "100123456700003"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:35:24.173+00:00",
+          "elapsed_s": 24.28,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "1 possible duplicate(s). Strongest: invoice INV-1631 from 2026-10-26, reason same_file.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:35:32.341+00:00",
+          "elapsed_s": 32.45,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Gulf Tech Trading LLC",
+            "supplier_trn": "100123456700003"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:35:32.343+00:00",
+          "elapsed_s": 32.45,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:35:46.813+00:00",
+          "elapsed_s": 46.92,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There is a possible duplicate invoice (same file) from the same supplier. - The supplier is known and has a consistent TRN. Given these findings, I recommend flagging this invoice for a human decision due to the possible duplicate. Recommendation: flag Reasons: 1. The invoice calculations are correct. 2. There is a possible duplicate invoice (same file) from the same supplier, which requires further verification."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:36:08.341+00:00",
+          "elapsed_s": 68.45,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.8,
+          "reasons": [
+            "Possible duplicate invoice (same file) from the same supplier.",
+            "Known supplier with consistent TRN."
+          ],
+          "evidence": [
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:36:08.341+00:00",
+          "elapsed_s": 68.45,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_10_duplicate.pdf",
+      "rep": 1,
+      "scenario": "duplicate",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-1631",
+        "invoice_date": "2026-10-26",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "2",
+            "unit_price": "2450.0",
+            "line_total": "4900.0"
+          }
+        ],
+        "subtotal": "4900.0",
+        "vat_rate": "5",
+        "vat_amount": "245.0",
+        "total": "5145.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 77.95,
+      "error": null,
+      "run_id": "0117fd2d-27e3-493c-8a03-ec6d0df2b28a",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:36:41.027+00:00",
+          "elapsed_s": 11.96,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Server maintenance",
+                  "line_total": "4900.0",
+                  "quantity": "2",
+                  "unit_price": "2450.0"
+                }
+              ],
+              "subtotal": "4900.0",
+              "total": "5145.0",
+              "vat_amount": "245.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:36:41.029+00:00",
+          "elapsed_s": 11.97,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:36:51.360+00:00",
+          "elapsed_s": 22.3,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-10-26",
+              "invoice_number": "INV-1631",
+              "supplier_name": "Gulf Tech Trading LLC",
+              "supplier_trn": "100123456700003"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:36:51.371+00:00",
+          "elapsed_s": 22.31,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "1 possible duplicate(s). Strongest: invoice INV-1631 from 2026-10-26, reason same_file.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:36:59.874+00:00",
+          "elapsed_s": 30.81,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Gulf Tech Trading LLC",
+            "supplier_trn": "100123456700003"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:36:59.875+00:00",
+          "elapsed_s": 30.81,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:37:16.606+00:00",
+          "elapsed_s": 47.54,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There is a possible duplicate invoice (same file) from the same supplier. - The supplier is known and has a consistent TRN. Given these findings, I recommend flagging this invoice for a human decision due to the possible duplicate invoice. Recommendation: flag Reasons: 1. A possible duplicate invoice was found, which requires further verification. 2. The supplier is known and the TRN matches the record, reducing the likelih..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:37:26.300+00:00",
+          "elapsed_s": 57.24,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.8,
+          "reasons": [
+            "Possible duplicate invoice found (same file)",
+            "Known supplier with consistent TRN"
+          ],
+          "evidence": [
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:37:26.301+00:00",
+          "elapsed_s": 57.24,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_10_duplicate.pdf",
+      "rep": 2,
+      "scenario": "duplicate",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "search_duplicates"
+      ],
+      "must_not": [
+        "draft_supplier_query"
+      ],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Gulf Tech Trading LLC",
+        "supplier_trn": "100123456700003",
+        "invoice_number": "INV-1631",
+        "invoice_date": "2026-10-26",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Server maintenance",
+            "quantity": "2",
+            "unit_price": "2450.0",
+            "line_total": "4900.0"
+          }
+        ],
+        "subtotal": "4900.0",
+        "vat_rate": "5",
+        "vat_amount": "245.0",
+        "total": "5145.0"
+      },
+      "extraction_retries": 0,
+      "seconds": 76.07,
+      "error": null,
+      "run_id": "3d3056cc-c89e-4297-a314-c390342d71d4",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:37:59.331+00:00",
+          "elapsed_s": 12.34,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Server maintenance",
+                  "line_total": "4900.0",
+                  "quantity": "2",
+                  "unit_price": "2450.0"
+                }
+              ],
+              "subtotal": "4900.0",
+              "total": "5145.0",
+              "vat_amount": "245.0",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:37:59.333+00:00",
+          "elapsed_s": 12.34,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "No calculation issues found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:38:09.671+00:00",
+          "elapsed_s": 22.68,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-10-26",
+              "invoice_number": "INV-1631",
+              "supplier_name": "Gulf Tech Trading LLC",
+              "supplier_trn": "100123456700003"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:38:09.682+00:00",
+          "elapsed_s": 22.69,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "1 possible duplicate(s). Strongest: invoice INV-1631 from 2026-10-26, reason same_file.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:38:18.196+00:00",
+          "elapsed_s": 31.2,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100123456700003",
+            "supplier_name": "Gulf Tech Trading LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:38:18.198+00:00",
+          "elapsed_s": 31.21,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "Known supplier (Gulf Tech Trading LLC): 10 earlier invoice(s), flagged 0 time(s).",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:38:34.498+00:00",
+          "elapsed_s": 47.51,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: - The invoice calculations are correct. - There is a possible duplicate invoice (same file) from the same supplier. - The supplier is known and has a consistent TRN. Given these findings, I recommend flagging this invoice for a human decision due to the possible duplicate invoice. Recommendation: flag Reasons: 1. A possible duplicate invoice was found, which requires further verification. 2. The supplier is known and the TRN matches the record, reducing the likelih..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:38:42.382+00:00",
+          "elapsed_s": 55.39,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.8,
+          "reasons": [
+            "Possible duplicate invoice found (same file)",
+            "Known supplier with consistent TRN"
+          ],
+          "evidence": [
+            "search_duplicates",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:38:42.383+00:00",
+          "elapsed_s": 55.39,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_12_suspicious_new_supplier.pdf",
+      "rep": 0,
+      "scenario": "suspicious_new_supplier",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [
+        "new supplier: no earlier invoices on record"
+      ],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must_not": [],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Emirates Prime Technical Services LLC",
+        "supplier_trn": "100931034131647",
+        "invoice_number": "INV-6977",
+        "invoice_date": "2026-10-02",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Network switch",
+            "quantity": "3",
+            "unit_price": "1450.0",
+            "line_total": "4350.0"
+          }
+        ],
+        "subtotal": "4350.0",
+        "vat_rate": "5.0",
+        "vat_amount": "217.5",
+        "total": "5067.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 97.22,
+      "error": null,
+      "run_id": "892da67f-7ef5-4ce8-9bfe-f0e04fe81332",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:39:22.044+00:00",
+          "elapsed_s": 15.72,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Network switch",
+                  "line_total": "4350.0",
+                  "quantity": "3",
+                  "unit_price": "1450.0"
+                }
+              ],
+              "subtotal": "4350.0",
+              "total": "5067.5",
+              "vat_amount": "217.5",
+              "vat_rate": "5.0"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:39:22.046+00:00",
+          "elapsed_s": 15.72,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:39:32.954+00:00",
+          "elapsed_s": 26.63,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-10-02",
+              "invoice_number": "INV-6977",
+              "supplier_name": "Emirates Prime Technical Services LLC",
+              "supplier_trn": "100931034131647"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:39:32.965+00:00",
+          "elapsed_s": 26.64,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:39:40.494+00:00",
+          "elapsed_s": 34.17,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Emirates Prime Technical Services LLC",
+            "supplier_trn": "100931034131647"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:39:40.495+00:00",
+          "elapsed_s": 34.17,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "New supplier: no earlier invoices on record.",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:39:58.946+00:00",
+          "elapsed_s": 52.62,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: 1. The invoice has a calculation issue where the subtotal plus VAT does not match the invoice total. The expected total based on the provided values is 4567.50, but the invoice shows 5067.50. 2. The supplier is new, with no previous invoices on record. Given these findings, I recommend flagging this invoice for a human decision. The calculation discrepancy and the fact that the supplier is new both indicate that a manual review is necessary to ensure accuracy and v..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:40:19.617+00:00",
+          "elapsed_s": 73.29,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "Invoice total calculation discrepancy (subtotal + VAT ≠ invoice total)",
+            "New supplier with no previous invoices on record"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:40:19.617+00:00",
+          "elapsed_s": 73.29,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [
+            "new supplier: no earlier invoices on record"
+          ],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_12_suspicious_new_supplier.pdf",
+      "rep": 1,
+      "scenario": "suspicious_new_supplier",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [
+        "new supplier: no earlier invoices on record"
+      ],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must_not": [],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Emirates Prime Technical Services LLC",
+        "supplier_trn": "100931034131647",
+        "invoice_number": "INV-6977",
+        "invoice_date": "2026-10-02",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Network switch",
+            "quantity": "3",
+            "unit_price": "1450.0",
+            "line_total": "4350.0"
+          }
+        ],
+        "subtotal": "4350.0",
+        "vat_rate": "5.0",
+        "vat_amount": "217.5",
+        "total": "5067.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 83.07,
+      "error": null,
+      "run_id": "56d1fb3e-9121-4140-a153-2e47600b59ea",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:40:53.267+00:00",
+          "elapsed_s": 12.38,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Network switch",
+                  "line_total": "4350.0",
+                  "quantity": "3",
+                  "unit_price": "1450.0"
+                }
+              ],
+              "subtotal": "4350.0",
+              "total": "5067.5",
+              "vat_amount": "217.5",
+              "vat_rate": "5.0"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:40:53.270+00:00",
+          "elapsed_s": 12.39,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:41:01.989+00:00",
+          "elapsed_s": 21.11,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice_number": "INV-6977",
+            "invoice_date": "2026-10-02",
+            "supplier_name": "Emirates Prime Technical Services LLC"
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:41:02.000+00:00",
+          "elapsed_s": 21.12,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:41:06.695+00:00",
+          "elapsed_s": 25.81,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Emirates Prime Technical Services LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:41:06.697+00:00",
+          "elapsed_s": 25.81,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "New supplier: no earlier invoices on record.",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:41:25.542+00:00",
+          "elapsed_s": 44.66,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: 1. The invoice has a calculation issue where the subtotal plus VAT does not match the invoice total. 2. The supplier is new, with no previous invoices on record. Given these findings, I recommend: - **flag** - The invoice is suspicious due to the calculation discrepancy and the fact that the supplier is new. A human should review this invoice to verify the accuracy of the amounts and ensure there are no other issues. Reasons: - Calculation issue: The subtotal plus ..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:41:42.701+00:00",
+          "elapsed_s": 61.82,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.8,
+          "reasons": [
+            "Calculation issue: Subtotal + VAT (4567.50) ≠ Invoice total (5067.50)",
+            "New supplier: No previous invoices on record"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:41:42.702+00:00",
+          "elapsed_s": 61.82,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [
+            "new supplier: no earlier invoices on record"
+          ],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_12_suspicious_new_supplier.pdf",
+      "rep": 2,
+      "scenario": "suspicious_new_supplier",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [
+        "new supplier: no earlier invoices on record"
+      ],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must_not": [],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Emirates Prime Technical Services LLC",
+        "supplier_trn": "100931034131647",
+        "invoice_number": "INV-6977",
+        "invoice_date": "2026-10-02",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Network switch",
+            "quantity": "3",
+            "unit_price": "1450.0",
+            "line_total": "4350.0"
+          }
+        ],
+        "subtotal": "4350.0",
+        "vat_rate": "5.0",
+        "vat_amount": "217.5",
+        "total": "5067.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 77.91,
+      "error": null,
+      "run_id": "5b5ea805-f211-4825-8755-7b075ae45a95",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:42:17.382+00:00",
+          "elapsed_s": 12.3,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Network switch",
+                  "line_total": "4350.0",
+                  "quantity": "3",
+                  "unit_price": "1450.0"
+                }
+              ],
+              "subtotal": "4350.0",
+              "total": "5067.5",
+              "vat_amount": "217.5",
+              "vat_rate": "5.0"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:42:17.385+00:00",
+          "elapsed_s": 12.3,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:42:26.126+00:00",
+          "elapsed_s": 21.04,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice_number": "INV-6977",
+            "invoice_date": "2026-10-02",
+            "supplier_name": "Emirates Prime Technical Services LLC"
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:42:26.137+00:00",
+          "elapsed_s": 21.05,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:42:30.835+00:00",
+          "elapsed_s": 25.75,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_name": "Emirates Prime Technical Services LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:42:30.837+00:00",
+          "elapsed_s": 25.75,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "New supplier: no earlier invoices on record.",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:42:49.767+00:00",
+          "elapsed_s": 44.68,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: 1. The invoice has a calculation issue where the subtotal plus VAT does not match the invoice total. 2. The supplier is new, with no previous invoices on record. Given these findings, I recommend: - **flag** - The invoice is suspicious due to the calculation discrepancy and the fact that the supplier is new. A human should review this invoice to verify the accuracy of the amounts and ensure there are no other issues. Reasons: - Calculation issue: The subtotal plus ..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:43:00.618+00:00",
+          "elapsed_s": 55.53,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.8,
+          "reasons": [
+            "Calculation issue: Subtotal + VAT (4567.50) ≠ Invoice total (5067.50)",
+            "New supplier: No previous invoices on record"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:43:00.619+00:00",
+          "elapsed_s": 55.54,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [
+            "new supplier: no earlier invoices on record"
+          ],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_13_suspicious_new_supplier.pdf",
+      "rep": 0,
+      "scenario": "suspicious_new_supplier",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [
+        "new supplier: no earlier invoices on record"
+      ],
+      "tools": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must_not": [],
+      "steps": 4,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Emirates Prime Technical Services LLC",
+        "supplier_trn": "100192832764835",
+        "invoice_number": "INV-1916",
+        "invoice_date": "2026-10-15",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Laptop",
+            "quantity": "3",
+            "unit_price": "5050.0",
+            "line_total": "15150.0"
+          }
+        ],
+        "subtotal": "15150.0",
+        "vat_rate": "5",
+        "vat_amount": "1007.5",
+        "total": "16157.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 97.11,
+      "error": null,
+      "run_id": "b985ac2f-5f8e-461b-bceb-82f0650a28b2",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:43:39.162+00:00",
+          "elapsed_s": 15.75,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Laptop",
+                  "line_total": "15150.0",
+                  "quantity": "3",
+                  "unit_price": "5050.0"
+                }
+              ],
+              "subtotal": "15150.0",
+              "total": "16157.5",
+              "vat_amount": "1007.5",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:43:39.165+00:00",
+          "elapsed_s": 15.75,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:43:50.352+00:00",
+          "elapsed_s": 26.93,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "search_duplicates",
+          "args": {
+            "invoice": {
+              "invoice_date": "2026-10-15",
+              "invoice_number": "INV-1916",
+              "supplier_name": "Emirates Prime Technical Services LLC",
+              "supplier_trn": "100192832764835"
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:43:50.362+00:00",
+          "elapsed_s": 26.95,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "search_duplicates",
+          "ok": true,
+          "summary": "No earlier copy of this invoice found.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:43:57.845+00:00",
+          "elapsed_s": 34.43,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "supplier_trn": "100192832764835",
+            "supplier_name": "Emirates Prime Technical Services LLC"
+          }
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:43:57.847+00:00",
+          "elapsed_s": 34.43,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "New supplier: no earlier invoices on record.",
+          "error": null
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:44:15.072+00:00",
+          "elapsed_s": 51.66,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the investigation: 1. The invoice calculation for VAT is incorrect. The VAT at 5% of 15,150.00 should be 757.50, but the invoice shows 1,007.50. 2. The supplier is new, with no previous invoices on record. Given these findings, I recommend flagging this invoice for a human decision. The calculation issue and the fact that the supplier is new both indicate that further verification is necessary. Recommendation: flag. The invoice needs a human decision due to a calculation discrepancy ..."
+        },
+        {
+          "seq": 8,
+          "at": "2026-12-20T22:44:37.744+00:00",
+          "elapsed_s": 74.33,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "VAT calculation is incorrect (1,007.50 instead of 757.50)",
+            "Supplier is new with no previous invoices on record"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 9,
+          "at": "2026-12-20T22:44:37.745+00:00",
+          "elapsed_s": 74.33,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [
+            "new supplier: no earlier invoices on record"
+          ],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_13_suspicious_new_supplier.pdf",
+      "rep": 1,
+      "scenario": "suspicious_new_supplier",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [
+        "new supplier: no earlier invoices on record"
+      ],
+      "tools": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must_not": [],
+      "steps": 3,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Emirates Prime Technical Services LLC",
+        "supplier_trn": "100192832764835",
+        "invoice_number": "INV-1916",
+        "invoice_date": "2026-10-15",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Laptop",
+            "quantity": "3",
+            "unit_price": "5050.0",
+            "line_total": "15150.0"
+          }
+        ],
+        "subtotal": "15150.0",
+        "vat_rate": "5",
+        "vat_amount": "1007.5",
+        "total": "16157.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 79.1,
+      "error": null,
+      "run_id": "85801735-7fa4-46ce-b29e-3c970e036b04",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:45:10.416+00:00",
+          "elapsed_s": 12.33,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Laptop",
+                  "line_total": "15150.0",
+                  "quantity": "3",
+                  "unit_price": "5050.0"
+                }
+              ],
+              "subtotal": "15150.0",
+              "total": "16157.5",
+              "vat_amount": "1007.5",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:45:10.418+00:00",
+          "elapsed_s": 12.34,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:45:20.667+00:00",
+          "elapsed_s": 22.58,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "trn": "100192832764835",
+            "invoice_number": "INV-1916",
+            "invoice_date": "2026-10-15"
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:45:20.679+00:00",
+          "elapsed_s": 22.6,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "New supplier: no earlier invoices on record.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:45:41.357+00:00",
+          "elapsed_s": 43.27,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the verification of calculations, there is a discrepancy in the VAT amount. The VAT at 5% of the subtotal (15150.00 AED) should be 757.50 AED, but the invoice shows 1007.50 AED. This is a significant issue that needs further investigation. Since the supplier is new and there are no previous invoices on record, it is prudent to request additional information to ensure the accuracy of this invoice. **Recommendation:** request_info **Reasons:** 1. The VAT calculation is incorrect, which..."
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:45:56.852+00:00",
+          "elapsed_s": 58.77,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "VAT calculation discrepancy (757.50 vs. 1007.50)",
+            "New supplier with no previous invoices on record"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:45:56.853+00:00",
+          "elapsed_s": 58.77,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [
+            "new supplier: no earlier invoices on record"
+          ],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_13_suspicious_new_supplier.pdf",
+      "rep": 2,
+      "scenario": "suspicious_new_supplier",
+      "expected": "flag",
+      "status": "investigating",
+      "raw": "flag",
+      "final": "flag",
+      "needs_human": true,
+      "overrides": [],
+      "human_reasons": [
+        "new supplier: no earlier invoices on record"
+      ],
+      "tools": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must": [
+        "verify_calculations",
+        "get_supplier_history"
+      ],
+      "must_not": [],
+      "steps": 3,
+      "stop_reason": "no_more_tools",
+      "fields_right": 8,
+      "fields_total": 8,
+      "wrong_fields": {},
+      "extracted": {
+        "supplier_name": "Emirates Prime Technical Services LLC",
+        "supplier_trn": "100192832764835",
+        "invoice_number": "INV-1916",
+        "invoice_date": "2026-10-15",
+        "currency": "AED",
+        "line_items": [
+          {
+            "description": "Laptop",
+            "quantity": "3",
+            "unit_price": "5050.0",
+            "line_total": "15150.0"
+          }
+        ],
+        "subtotal": "15150.0",
+        "vat_rate": "5",
+        "vat_amount": "1007.5",
+        "total": "16157.5"
+      },
+      "extraction_retries": 0,
+      "seconds": 75.8,
+      "error": null,
+      "run_id": "ea702b23-f558-42db-b07e-9889deb87857",
+      "trace": [
+        {
+          "seq": 1,
+          "at": "2026-12-20T22:46:31.473+00:00",
+          "elapsed_s": 12.57,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "verify_calculations",
+          "args": {
+            "invoice": {
+              "line_items": [
+                {
+                  "description": "Laptop",
+                  "line_total": "15150.0",
+                  "quantity": "3",
+                  "unit_price": "5050.0"
+                }
+              ],
+              "subtotal": "15150.0",
+              "total": "16157.5",
+              "vat_amount": "1007.5",
+              "vat_rate": "5"
+            }
+          }
+        },
+        {
+          "seq": 2,
+          "at": "2026-12-20T22:46:31.475+00:00",
+          "elapsed_s": 12.58,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "verify_calculations",
+          "ok": true,
+          "summary": "1 calculation issue(s) found.",
+          "error": null
+        },
+        {
+          "seq": 3,
+          "at": "2026-12-20T22:46:41.834+00:00",
+          "elapsed_s": 22.94,
+          "node": "agent",
+          "event": "tool_call",
+          "tool": "get_supplier_history",
+          "args": {
+            "invoice_number": "INV-1916",
+            "invoice_date": "2026-10-15",
+            "trn": "100192832764835"
+          }
+        },
+        {
+          "seq": 4,
+          "at": "2026-12-20T22:46:41.846+00:00",
+          "elapsed_s": 22.95,
+          "node": "tools",
+          "event": "tool_result",
+          "tool": "get_supplier_history",
+          "ok": true,
+          "summary": "New supplier: no earlier invoices on record.",
+          "error": null
+        },
+        {
+          "seq": 5,
+          "at": "2026-12-20T22:47:02.725+00:00",
+          "elapsed_s": 43.83,
+          "node": "agent",
+          "event": "stop",
+          "reason": "no_more_tools",
+          "text": "Based on the verification of calculations, there is a discrepancy in the VAT amount. The VAT at 5% of the subtotal (15150.00 AED) should be 757.50 AED, but the invoice shows 1007.50 AED. This is a significant issue that needs further investigation. Since the supplier is new and there are no previous invoices on record, it is prudent to request additional information to ensure the accuracy of this invoice. **Recommendation:** request_info **Reasons:** 1. The VAT calculation is incorrect, which..."
+        },
+        {
+          "seq": 6,
+          "at": "2026-12-20T22:47:12.661+00:00",
+          "elapsed_s": 53.76,
+          "node": "finalize",
+          "event": "recommendation",
+          "decision": "flag",
+          "confidence": 0.9,
+          "reasons": [
+            "VAT calculation discrepancy (757.50 vs. 1007.50)",
+            "New supplier with no previous invoices on record"
+          ],
+          "evidence": [
+            "verify_calculations",
+            "get_supplier_history"
+          ]
+        },
+        {
+          "seq": 7,
+          "at": "2026-12-20T22:47:12.662+00:00",
+          "elapsed_s": 53.76,
+          "node": "policy_gate",
+          "event": "policy_gate",
+          "final_decision": "flag",
+          "overrides": [],
+          "needs_human": true,
+          "human_reasons": [
+            "new supplier: no earlier invoices on record"
+          ],
+          "unsupported_evidence": []
+        }
+      ]
+    },
+    {
+      "file": "inv_14_scanned.pdf",
+      "rep": 0,
+      "scenario": "scanned",
+      "expected": "needs_ocr",
+      "status": "needs_ocr",
+      "raw": null,
+      "final": null,
+      "needs_human": null,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [],
+      "must": [],
+      "must_not": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history",
+        "draft_supplier_query"
+      ],
+      "steps": 0,
+      "stop_reason": null,
+      "fields_right": null,
+      "fields_total": null,
+      "wrong_fields": null,
+      "extracted": null,
+      "extraction_retries": 0,
+      "seconds": 0.01,
+      "error": null,
+      "run_id": "7f931dd9-ea80-485f-a82e-7ac76b8dd69c",
+      "trace": null
+    },
+    {
+      "file": "inv_14_scanned.pdf",
+      "rep": 1,
+      "scenario": "scanned",
+      "expected": "needs_ocr",
+      "status": "needs_ocr",
+      "raw": null,
+      "final": null,
+      "needs_human": null,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [],
+      "must": [],
+      "must_not": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history",
+        "draft_supplier_query"
+      ],
+      "steps": 0,
+      "stop_reason": null,
+      "fields_right": null,
+      "fields_total": null,
+      "wrong_fields": null,
+      "extracted": null,
+      "extraction_retries": 0,
+      "seconds": 0.01,
+      "error": null,
+      "run_id": "af7a48ed-22ce-46b6-afc9-0816e7bf0803",
+      "trace": null
+    },
+    {
+      "file": "inv_14_scanned.pdf",
+      "rep": 2,
+      "scenario": "scanned",
+      "expected": "needs_ocr",
+      "status": "needs_ocr",
+      "raw": null,
+      "final": null,
+      "needs_human": null,
+      "overrides": [],
+      "human_reasons": [],
+      "tools": [],
+      "must": [],
+      "must_not": [
+        "verify_calculations",
+        "search_duplicates",
+        "get_supplier_history",
+        "draft_supplier_query"
+      ],
+      "steps": 0,
+      "stop_reason": null,
+      "fields_right": null,
+      "fields_total": null,
+      "wrong_fields": null,
+      "extracted": null,
+      "extraction_retries": 0,
+      "seconds": 0.01,
+      "error": null,
+      "run_id": "0b4e0452-2172-4e5c-815e-ae383f0aed7d",
+      "trace": null
+    }
+  ]
+}

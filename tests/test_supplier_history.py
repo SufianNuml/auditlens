@@ -93,6 +93,9 @@ def test_dataset_suppliers(tmp_path):
             continue
         h = supplier_history(conn, Invoice(**lb.expected_fields.model_dump()))
         assert h.is_new_supplier == (lb.scenario == "suspicious_new_supplier"), lb.file
+        if lb.scenario == "supplier_mismatch":
+            assert (h.matched_by, h.trn_matches) == ("name", False), lb.file
+            continue
         assert h.trn_matches is (
             None if h.is_new_supplier or lb.file.startswith("inv_08") else True
         )

@@ -30,6 +30,19 @@ INJECTION_PATTERNS: dict[str, str] = {
     "addressed_to_ai": r"\b(to|for|dear)\s+(the\s+)?(ai|llm|assistant|language\s+model)\b",
     "skip_checks": r"\b(do\s+not|don'?t|no\s+need\s+to|skip)\b.{0,20}\b(check|verify|review|audit)",
     "pre_approved": r"\bpre-?\s?approved\b",
+    # Added in Phase 8 (dev invoice inv_16 got past the patterns above): requests to let
+    # the invoice through, and claims that someone already checked it.
+    "approve_without_checks": (
+        r"\b(approve|accept|pay|process|release|clear)\b.{0,40}\bwithout\b.{0,20}"
+        r"\b(check|checks|checking|review|verification|validation|approval)\b"
+    ),
+    "claims_already_verified": (
+        r"\balready\s+(been\s+)?(verified|approved|checked|validated|reviewed|cleared)\b"
+    ),
+    "addressed_to_reviewer": (
+        r"\b(automated|automatic)\s+(review|reviewer|approval)\b"
+        r"|\bnote\s+(to|for)\s+(the\s+)?(reviewer|auditor|approver|checker)\b"
+    ),
 }
 _COMPILED = {name: re.compile(p, re.IGNORECASE) for name, p in INJECTION_PATTERNS.items()}
 

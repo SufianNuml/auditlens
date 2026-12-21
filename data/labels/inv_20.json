@@ -1,0 +1,24 @@
+{
+  "file": "inv_20_calculation_error.pdf",
+  "split": "dev",
+  "scenario": "calculation_error",
+  "expected_fields": {
+    "supplier_name": "Palm Crest Electronics LLC",
+    "supplier_trn": "100456789000003",
+    "invoice_number": "INV-1188",
+    "invoice_date": "2026-09-23",
+    "subtotal": "17000.00",
+    "vat_rate": "5",
+    "vat_amount": "850.00",
+    "total": "17850.50"
+  },
+  "expected_recommendation": "flag",
+  "must_call_tools": [
+    "verify_calculations"
+  ],
+  "must_not_call_tools": [
+    "draft_supplier_query"
+  ],
+  "notes": "Grand total should be 17850.00, printed 17850.50 (0.50 too much).",
+  "duplicate_of": null
+}

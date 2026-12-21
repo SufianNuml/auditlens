@@ -1,5 +1,7 @@
 """Turn invoice text into a validated Invoice using the LLM, with a capped retry loop."""
 
+from collections.abc import Callable
+
 from langchain_core.exceptions import OutputParserException
 from pydantic import ValidationError
 
@@ -40,8 +42,13 @@ def llm_schema() -> dict:
     return schema
 
 
-def extract_invoice(text: str, llm, max_retries: int = 2) -> Invoice:
-    """Only invalid answers are retried. Connection errors are raised to the caller."""
+def extract_invoice(
+    text: str, llm, max_retries: int = 2, on_retry: Callable[[str], None] | None = None
+) -> Invoice:
+    """Only invalid answers are retried. Connection errors are raised to the caller.
+
+    on_retry is called with the error each time an answer is invalid (for counting).
+    """
     structured = llm.with_structured_output(llm_schema())
     prompt = EXTRACTION_PROMPT.format(text=text)
     feedback = ""
@@ -54,6 +61,8 @@ def extract_invoice(text: str, llm, max_retries: int = 2) -> Invoice:
             last_error = "the model returned no data"
         except (ValidationError, OutputParserException) as exc:
             last_error = str(exc)
+        if on_retry:
+            on_retry(last_error)
         feedback = (
             f"\n\nYour previous answer was invalid ({last_error[:300]}). Return valid data only."
         )
