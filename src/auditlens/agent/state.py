@@ -67,6 +67,7 @@ class AgentState(TypedDict):
     needs_human: bool | None
     human_reasons: list  # why a person must look
     unsupported_evidence: list  # tools the agent cited that never ran
+    checks: list  # Check.model_dump() for each fact the gate recomputed
     review: dict | None  # the reviewer's decision (Phase 9)
 
 
@@ -91,5 +92,6 @@ def initial_state(inv: Invoice, preflight: Preflight) -> AgentState:
         needs_human=None,
         human_reasons=[],
         unsupported_evidence=[],
+        checks=[],
         review=None,
     )

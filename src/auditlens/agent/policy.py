@@ -4,16 +4,20 @@ It does not trust the agent's tool calls. It recomputes the hard facts itself (m
 duplicates, missing fields, supplier history), so a model that skipped a check, ignored
 a result or was tricked by the document cannot lower the decision.
 
-Two outputs:
+Outputs:
   final_decision  never looser than the agent's decision, and at least the minimum the
                   facts require (see RULES in docs/guardrails.md)
   needs_human     True when a person must look before anything else happens; the
                   reasons are listed in human_reasons
+  checks          the facts it recomputed, as pass / warn / fail rows, recorded with the
+                  run: the report shows what was known when the decision was made (a
+                  duplicate search run later would find the invoice itself)
 """
 
 import sqlite3
+from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from auditlens.agent.state import AgentState
 from auditlens.reader.validators import missing_fields
@@ -32,12 +36,76 @@ class Override(BaseModel):
     to_decision: Decision
 
 
+class Check(BaseModel):
+    name: Literal["calculations", "duplicates", "required_fields", "supplier", "injection"]
+    status: Literal["pass", "warn", "fail"]  # warn: could not be fully checked, or unusual
+    detail: str
+
+
 class GateResult(BaseModel):
     final_decision: Decision
     overrides: list[Override]
     needs_human: bool
     human_reasons: list[str]
     unsupported_evidence: list[str]  # cited by the agent, but no such tool ran
+    checks: list[Check] = Field(default_factory=list)  # empty if the gate itself failed
+
+
+def check_rows(calc, dups, missing: list[str], history, hits: list[str]) -> list[Check]:
+    """The facts the gate used, one row each, in the order the report shows them."""
+    rows = []
+    if calc.issues:
+        rows.append(Check(name="calculations", status="fail", detail="; ".join(calc.issues)))
+    elif calc.not_checked:
+        detail = f"not fully checked: {', '.join(calc.not_checked)} missing"
+        rows.append(Check(name="calculations", status="warn", detail=detail))
+    else:
+        detail = "line totals, subtotal, VAT and total add up"
+        rows.append(Check(name="calculations", status="pass", detail=detail))
+
+    if dups.matches:
+        first = dups.matches[0]
+        detail = f"possible duplicate of invoice {first.invoice_number} ({first.reason})"
+        rows.append(Check(name="duplicates", status="fail", detail=detail))
+    elif dups.not_checked:
+        detail = f"no copy found, but not checked: {', '.join(dups.not_checked)}"
+        rows.append(Check(name="duplicates", status="warn", detail=detail))
+    else:
+        rows.append(Check(name="duplicates", status="pass", detail="no earlier copy found"))
+
+    mandatory = [f for f in missing if f != "line_items"]
+    if mandatory:
+        detail = f"missing or invalid: {', '.join(mandatory)}"
+        rows.append(Check(name="required_fields", status="fail", detail=detail))
+    elif missing:
+        rows.append(Check(name="required_fields", status="warn", detail="no line items"))
+    else:
+        detail = "supplier, TRN, number, date and amounts present"
+        rows.append(Check(name="required_fields", status="pass", detail=detail))
+
+    if history.trn_matches is False:
+        detail = "the TRN differs from the one on record for this supplier"
+        rows.append(Check(name="supplier", status="fail", detail=detail))
+    elif history.is_new_supplier:
+        detail = "new supplier: no earlier invoices on record"
+        rows.append(Check(name="supplier", status="warn", detail=detail))
+    elif history.matched_by == "trn":
+        detail = "recognised by TRN only: the name differs from the record"
+        rows.append(Check(name="supplier", status="warn", detail=detail))
+    else:
+        detail = (
+            f"known supplier: {history.invoice_count} earlier invoice(s), "
+            f"flagged {history.times_flagged} time(s)"
+        )
+        rows.append(Check(name="supplier", status="pass", detail=detail))
+
+    if hits:
+        detail = f"text that tries to instruct the reviewer: {', '.join(hits)}"
+        rows.append(Check(name="injection", status="fail", detail=detail))
+    else:
+        detail = "no instructions to the reviewer found"
+        rows.append(Check(name="injection", status="pass", detail=detail))
+    return rows
 
 
 def at_least(current: Decision, minimum: Decision) -> Decision:
@@ -134,6 +202,7 @@ def policy_gate(
         needs_human=needs_human,
         human_reasons=human,
         unsupported_evidence=unsupported,
+        checks=check_rows(calc, dups, missing, history, hits or []),
     )
 
 

@@ -148,6 +148,15 @@ def list_runs(conn: sqlite3.Connection, status: str | None = None) -> list[dict]
     return [_run_dict(row) for row in rows]
 
 
+def runs_for_file(conn: sqlite3.Connection, file_hash: str) -> list[dict]:
+    """Every run of this exact file, newest first."""
+    rows = conn.execute(
+        "SELECT * FROM agent_runs WHERE file_hash = ? ORDER BY created_at DESC, rowid DESC",
+        (file_hash,),
+    )
+    return [_run_dict(row) for row in rows]
+
+
 # ------------------------------------------------------------------ suppliers and invoices
 def get_or_create_supplier(
     conn: sqlite3.Connection, name: str, trn: str | None = None, first_seen: str | None = None
@@ -231,6 +240,22 @@ def find_stored_invoice(conn: sqlite3.Connection, inv: Invoice, file_hash: str) 
             ),
         ).fetchone()
     return row["id"] if row else None
+
+
+def list_invoices(conn: sqlite3.Connection, limit: int = 500) -> list[dict]:
+    """Stored invoices with their supplier's name, newest first."""
+    rows = conn.execute(
+        "SELECT i.id, s.name AS supplier, i.invoice_number, i.invoice_date, i.total,"
+        " i.currency, i.status, i.created_at,"
+        # stored by an AuditLens run (not loaded from earlier records, some of which
+        # have a file hash too)
+        " EXISTS (SELECT 1 FROM agent_runs r WHERE r.file_hash = i.file_hash"
+        "  AND r.status = 'completed' AND r.duplicate_of IS NULL) AS via_auditlens"
+        " FROM invoices i JOIN suppliers s ON s.id = i.supplier_id"
+        " ORDER BY i.created_at DESC, i.id DESC LIMIT ?",
+        (limit,),
+    )
+    return [dict(r) for r in rows]
 
 
 # ------------------------------------------------------------------ reviews

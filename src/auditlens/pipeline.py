@@ -83,6 +83,7 @@ class Pipeline:
         max_steps: int = settings.max_agent_steps,
         on_entry: Callable[[dict], None] | None = None,
         checkpointer=None,
+        on_stage: Callable[[str], None] | None = None,
     ):
         """checkpointer: from agent.checkpoint.open_checkpointer. The caller opens and
         closes it; give the same one (or the same file) to resume a run later."""
@@ -90,6 +91,8 @@ class Pipeline:
         self.db_path = db_path
         self.max_steps = max_steps
         self.on_entry = on_entry
+        # called with "reading", "extracting", "investigating" as each slow stage starts
+        self.on_stage = on_stage or (lambda _stage: None)
         self.checkpointer = checkpointer
 
     def run(self, pdf_path: str | Path, display_name: str | None = None) -> RunResult:
@@ -132,6 +135,7 @@ class Pipeline:
         return result
 
     def _investigate(self, path: str, file_hash: str, rw, ro, result: RunResult) -> None:
+        self.on_stage("reading")
         text = extract_text(path)
         if is_probably_scanned(text):  # the model never sees it
             result.status = "needs_ocr"
@@ -141,6 +145,7 @@ class Pipeline:
         def count_retry(_error: str) -> None:
             result.extraction_retries += 1
 
+        self.on_stage("extracting")
         inv = extract_invoice(text, self.llm, on_retry=count_retry)
         result.invoice = inv.model_dump(mode="json")
         update_run(rw, result.run_id, extracted_json=result.invoice)
@@ -150,6 +155,7 @@ class Pipeline:
             invoice=inv, file_hash=file_hash, ungrounded_amounts=preflight.ungrounded_amounts
         )
         graph = self._graph(build_tools(ctx, ro, self.llm), file_hash, rw, ro)
+        self.on_stage("investigating")
         final = investigate(
             graph,
             initial_state(inv, preflight),

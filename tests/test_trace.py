@@ -104,12 +104,23 @@ def test_run_columns_hold_the_agent_answer(conns):
     _, run, _ = run_saved(FakeChat([asks(call("verify_calculations"))]), conns)
     assert run["status"] == "investigating"  # the gate and the review decide the rest
     assert run["final_decision"] == "clear"  # known supplier, clean invoice: gate agrees
-    assert run["overrides_json"] == {
+    gate = run["overrides_json"]
+    assert {k: gate[k] for k in ("overrides", "needs_human", "human_reasons")} == {
         "overrides": [],
         "needs_human": False,
         "human_reasons": [],
-        "unsupported_evidence": [],
     }
+    assert gate["unsupported_evidence"] == []
+    # recorded since Phase 10: the gate's checks and the pre-flight facts
+    assert [c["name"] for c in gate["checks"]] == [
+        "calculations",
+        "duplicates",
+        "required_fields",
+        "supplier",
+        "injection",
+    ]
+    assert {c["status"] for c in gate["checks"]} == {"pass"}
+    assert gate["preflight"]["missing_fields"] == []
     assert run["raw_decision"] == "clear"
     assert run["confidence"] == CLEAR.confidence
     assert run["reasoning"] == "Maths correct."

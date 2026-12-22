@@ -1,0 +1,11 @@
+# AuditLens app settings. Why each one is set: docs/ui.md
+
+[server]
+address = "localhost"  # only this machine can open the app
+maxUploadSize = 10     # MB, the same as MAX_UPLOAD_MB (a test keeps them equal)
+
+[browser]
+gatherUsageStats = false  # Streamlit sends usage statistics unless told not to
+
+[client]
+toolbarMode = "minimal"

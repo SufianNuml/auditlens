@@ -124,7 +124,7 @@ These are single runs at temperature 0 on dev invoices; the 5 test invoices were
 |---|---|
 | Which model? When? | `agent_runs.model`, `created_at`, `finished_at` |
 | What did the agent read and do? | `extracted_json`, `trace_json` (every tool call and result) |
-| What did the agent say, and what did the gate make of it? | `raw_decision`, `final_decision`, `overrides_json` |
+| What did the agent say, and what did the gate make of it? | `raw_decision`, `final_decision`, `overrides_json` (overrides, why a person must look, and since Phase 10 the gate's `checks` and the `preflight` facts) |
 | Who decided, what, why, when? | `review_log` (append-only: triggers block update, delete and replace) |
 | What was acted on and stored? | `outcome` (the gate's decision unless a reviewer changed it), the `invoices` row or `duplicate_of` |
 

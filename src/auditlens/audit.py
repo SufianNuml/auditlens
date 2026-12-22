@@ -68,6 +68,8 @@ def audit_record(conn: sqlite3.Connection, run_id: str) -> dict:
         "needs_human": policy.get("needs_human"),
         "human_reasons": policy.get("human_reasons", []),
         "unsupported_evidence": policy.get("unsupported_evidence", []),
+        "checks": policy.get("checks", []),  # empty for runs from before Phase 10
+        "preflight": policy.get("preflight"),
         "draft_email": run["draft_email"],
         "review": reviews[-1] if reviews else None,
         # what was acted on: the gate's decision, unless a reviewer changed it

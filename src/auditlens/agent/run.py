@@ -119,7 +119,12 @@ def investigate(
         reasoning="\n".join(rec["reasons"]) if rec else None,
         draft_email=latest_draft(final["messages"]),
         final_decision=final["final_decision"],
-        overrides_json={k: final[k] for k in GATE_KEYS if k != "final_decision"},
+        # the gate's findings, and the pre-flight facts it used, for the audit record
+        overrides_json={
+            **{k: final[k] for k in GATE_KEYS if k != "final_decision"},
+            "checks": final["checks"],
+            "preflight": final["preflight"],
+        },
         **({"status": "awaiting_review"} if paused else {}),
     )
     if paused:
