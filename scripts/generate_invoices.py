@@ -12,7 +12,8 @@ import io
 import json
 import shutil
 import tempfile
-from datetime import date
+from calendar import timegm
+from datetime import UTC, date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -32,6 +33,19 @@ CENT = Decimal("0.01")
 BUYER = "Horizon Retail Trading LLC"  # our fictional company (the one that pays)
 
 fake = Faker()
+
+
+def random_date(start: date, end: date) -> date:
+    """A random day from start to end, the same on every operating system.
+
+    Faker's date_between draws with randint on Windows and with uniform elsewhere
+    (faker/providers/date_time), so the same seed gave different invoices on Linux and
+    CI could not rebuild the dataset. This is Faker's Windows draw, the one that made
+    data/: the frozen test split is unchanged.
+    """
+    first, last = (timegm(day.timetuple()) for day in (start, end))
+    return datetime.fromtimestamp(fake.random.randint(first, last), UTC).date()
+
 
 # --- fictional suppliers we "know" (Phase 4 will load these into the database) ---
 KNOWN = [
@@ -128,7 +142,7 @@ def base_invoice(supplier: dict, number: str | None = None, n_items: int = 1) ->
         "supplier_name": supplier["name"],
         "supplier_trn": supplier["trn"],
         "invoice_number": number or f"INV-{fake.random_int(1000, 9999)}",
-        "date": fake.date_between(date(2026, 9, 1), date(2026, 12, 15)),
+        "date": random_date(date(2026, 9, 1), date(2026, 12, 15)),
         "line_items": make_line_items(n_items),
         "footer": None,
     }

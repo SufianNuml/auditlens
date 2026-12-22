@@ -1,4 +1,7 @@
 # auditlens
+
+[![CI](https://github.com/SufianNuml/auditlens/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/SufianNuml/auditlens/actions/workflows/ci.yml)
+
 AI agent that investigates supplier invoices
 
 ## Evaluation headline
