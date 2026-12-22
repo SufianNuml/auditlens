@@ -31,7 +31,8 @@ class ExpectedFields(BaseModel):
     @classmethod
     def no_float_money(cls, v):
         if isinstance(v, float):
-            raise ValueError("write money as a string like '19000.00', not a float")
+            # ValueError, not TypeError: Pydantic turns only ValueError into a validation error
+            raise ValueError("write money as a string like '19000.00', not a float")  # noqa: TRY004
         return v
 
 
