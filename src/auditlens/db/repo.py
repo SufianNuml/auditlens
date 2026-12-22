@@ -217,6 +217,22 @@ def insert_invoice(
     return invoice_id
 
 
+def find_stored_invoice(conn: sqlite3.Connection, inv: Invoice, file_hash: str) -> int | None:
+    """The id of an invoice already stored with the same file, or with the same supplier
+    and invoice number: the two things the invoices table keeps unique."""
+    row = conn.execute("SELECT id FROM invoices WHERE file_hash = ?", (file_hash,)).fetchone()
+    if row is None and inv.invoice_number and inv.supplier_name:
+        row = conn.execute(
+            "SELECT i.id FROM invoices i JOIN suppliers s ON s.id = i.supplier_id"
+            " WHERE s.name_normalized = ? AND i.invoice_number_normalized = ?",
+            (
+                normalize_supplier_name(inv.supplier_name),
+                normalize_invoice_number(inv.invoice_number),
+            ),
+        ).fetchone()
+    return row["id"] if row else None
+
+
 # ------------------------------------------------------------------ reviews
 def append_review(
     conn: sqlite3.Connection, run_id: str, reviewer: str, decision: str, reason: str | None = None

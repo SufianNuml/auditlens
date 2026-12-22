@@ -224,10 +224,26 @@ def test_tool_result_entries(content, status, ok, error):
 
 
 def test_unknown_node_is_recorded_not_dropped():
-    """Nodes added in later phases (human review) still leave a trace entry."""
-    assert events_for("human_review", {"review": {}}) == [{"event": "update", "keys": ["review"]}]
+    """Nodes added in later phases still leave a trace entry."""
+    assert events_for("later_node", {"x": {}}) == [{"event": "update", "keys": ["x"]}]
     trace = Trace()
-    assert trace.add("human_review", None)[0]["keys"] == []
+    assert trace.add("later_node", None)[0]["keys"] == []
+
+
+def test_review_nodes_have_their_own_events():
+    review = {"reviewer": "sufian", "decision": "override_clear", "reason": "Phoned supplier"}
+    assert events_for("human_review", {"review": review}) == [{"event": "review", **review}]
+    assert events_for("record_review", {}) == [{"event": "review_recorded"}]
+    assert events_for("persist", {}) == [{"event": "stored"}]
+
+
+def test_a_resumed_trace_carries_on_numbering():
+    first = Trace()
+    first.add("finalize", {"recommendation": None, "finalize_error": "bad"})
+    resumed = Trace(first.entries)
+    added = resumed.add("record_review", None)
+    assert added[0]["seq"] == 2
+    assert resumed.entries[0] == first.entries[0]
 
 
 def test_trace_is_plain_json():
@@ -253,7 +269,16 @@ def test_describe_gives_one_readable_line_per_event():
     )
     trace.add("finalize", {"recommendation": CLEAR.model_dump()})
     trace.add("finalize", {"recommendation": None, "finalize_error": "bad"})
-    trace.add("human_review", {"x": 1})
+    trace.add("later_node", {"x": 1})
+    trace.add(
+        "human_review", {"review": {"reviewer": "s", "decision": "override_flag", "reason": "TRN"}}
+    )
+    trace.add(
+        "human_review",
+        {"review": {"reviewer": "s", "decision": "approve_recommendation", "reason": None}},
+    )
+    trace.add("record_review", None)
+    trace.add("persist", None)
     lines = [describe(e) for e in trace.entries]
     assert 'draft_supplier_query {"issues": ["missing_trn"]}' in lines[0]
     assert "step budget used up" in lines[1]
@@ -262,6 +287,9 @@ def test_describe_gives_one_readable_line_per_event():
     assert "RECOMMENDATION clear" in lines[4] and "Maths correct." in lines[4]
     assert "NO RECOMMENDATION: bad" in lines[5]
     assert lines[6].endswith("update")
+    assert lines[7].endswith("REVIEW by s: override_flag: TRN")
+    assert lines[8].endswith("REVIEW by s: approve_recommendation")
+    assert "review saved" in lines[9] and "result stored" in lines[10]
 
 
 def test_latest_draft_picks_the_newest_successful_one():

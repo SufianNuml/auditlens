@@ -45,7 +45,7 @@ Status: ✅ built and tested (P7-S2 = built in Phase 7 step 2) · **P7-S3** etc.
 | 10 | No valid recommendation (the model's answer is invalid twice) | `recommendation` stays empty; never an invented decision; the gate must send it to a human instead of crashing | Empty ✅ Phase 6 · gate rule ✅ P7-S2 (our addition: the roadmap's gate code would crash on it) |
 | 11 | Low-confidence or badly-grounded answer (seen: `evidence` naming things that are not tools) | Confidence below 0.6 forces human review; evidence counts only real tools that actually ran | ✅ P7-S2 |
 | 12 | A new or changed supplier gets `clear` without a history check (seen in Phase 6: the model does not reliably decide when to check history) | The gate looks up supplier history itself: a new supplier or a TRN different from the one on record forces human review | ✅ P7-S2 (our addition) |
-| 13 | Malicious or broken upload: huge file, not a PDF, encrypted, too many pages, path tricks in the name | Size limit (`MAX_UPLOAD_MB`), `%PDF-` magic bytes, page limit (5) and password check, stored as `uploads/<uuid>.pdf`, original name kept only as display text | Page/password/type ✅ Phase 3 · size, magic bytes, storage and display name ✅ P7-S4 (`reader/upload.py`); used by the upload page in Phase 9 |
+| 13 | Malicious or broken upload: huge file, not a PDF, encrypted, too many pages, path tricks in the name | Size limit (`MAX_UPLOAD_MB`), `%PDF-` magic bytes, page limit (5) and password check, stored as `uploads/<uuid>.pdf`, original name kept only as display text | Page/password/type ✅ Phase 3 · size, magic bytes, storage and display name ✅ P7-S4 (`reader/upload.py`); used by the upload page in Phase 10 |
 | 14 | The same invoice is uploaded twice before the first is reviewed | Duplicate search also looks at earlier `agent_runs`, not only stored invoices | **Phase 10** |
 | 15 | Confidential data leaks | Local model only; no cloud calls; the full PDF text is never logged. The database (extracted fields, trace) stays on the machine and is git-ignored | ✅ by design; keep it that way when adding logging |
 | 16 | The audit trail is changed after the fact | `review_log` is append-only (triggers block update, delete and replace); raw and final decisions stored separately; every agent step is in `trace_json` | ✅ Phase 4 and 6 · final decision ✅ P7-S2 |
@@ -115,7 +115,7 @@ in Phase 8.
 
 The magic-bytes check is only the first filter: it stops the wrong kind of file, not a
 crafted PDF. PyMuPDF still parses whatever passes, so keep it updated. Streamlit has its
-own upload limit (`server.maxUploadSize`, 200 MB by default); Phase 9 sets it to match
+own upload limit (`server.maxUploadSize`, 200 MB by default); Phase 10 sets it to match
 `MAX_UPLOAD_MB`, so a huge file is refused before it is held in memory.
 
 ## Guardrail tests (Phase 7 step 5)

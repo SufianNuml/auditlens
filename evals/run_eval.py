@@ -35,6 +35,7 @@ from auditlens.db.repo import connect, load_run
 from auditlens.evaluation import check_targets, fingerprints, make_row, scanned_check, summarize
 from auditlens.labels import load_labels
 from auditlens.llm import make_chat
+from auditlens.logging_setup import setup_logging
 from auditlens.pipeline import Pipeline
 
 DATA = ROOT / "data"
@@ -153,7 +154,10 @@ def main() -> None:
     parser.add_argument("--final", action="store_true", help="required for the test split")
     parser.add_argument("--label", default=None, help="name for this run, e.g. baseline")
     parser.add_argument("--out", type=Path, help="results file (default evals/results/...)")
+    parser.add_argument("--json-logs", action="store_true", help="JSON log lines on stderr")
     args = parser.parse_args()
+    if args.json_logs:
+        setup_logging()
     if args.split == "test" and (not args.final or args.ids):
         sys.exit("The test split runs once, whole, at the end: use --split test --final.")
     if args.repeats < 1:

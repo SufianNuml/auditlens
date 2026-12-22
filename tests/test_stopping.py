@@ -86,7 +86,7 @@ def test_langgraph_cap_is_sized_from_the_budget():
 def test_langgraph_cap_is_tight(conn, monkeypatch):
     """One node run less than our formula and a full-budget run breaks: so the formula
     leaves exactly one spare step and would expose a node that runs too often."""
-    monkeypatch.setattr(graph_module, "graph_step_limit", lambda n: 2 * n + 2)
+    monkeypatch.setattr(graph_module, "graph_step_limit", lambda n, with_review=False: 2 * n + 2)
     with pytest.raises(GraphRecursionError):
         run(FakeChat(endless()), conn, max_steps=3)
 

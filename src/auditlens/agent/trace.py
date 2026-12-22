@@ -12,6 +12,9 @@ Every entry has: seq, at (UTC time), elapsed_s, node, event. Then, by event:
   no_recommendation  error
   policy_gate      final_decision, overrides, needs_human, human_reasons,
                    unsupported_evidence
+  review           reviewer, decision, reason   a person decided (Phase 9)
+  review_recorded                           the decision is in review_log
+  stored                                    the invoice and the run are saved
 """
 
 import json
@@ -80,14 +83,22 @@ def events_for(node: str, update: dict) -> list[dict]:
                 **{k: update.get(k) for k in GATE_KEYS},
             }
         ]
+    if node == "human_review":
+        return [{"event": "review", **update["review"]}]
+    if node == "record_review":
+        return [{"event": "review_recorded"}]
+    if node == "persist":
+        return [{"event": "stored"}]
     return [{"event": "update", "keys": sorted(update)}]  # a node added in a later phase
 
 
 class Trace:
     """Collects events as the graph streams, numbering and timestamping them."""
 
-    def __init__(self):
-        self.entries: list[dict] = []
+    def __init__(self, entries: list[dict] | None = None):
+        """entries: the trace so far, when a paused run is resumed. New entries carry on
+        its numbering; their elapsed_s counts from the start of this call."""
+        self.entries: list[dict] = list(entries or [])
         self.started = datetime.now(UTC)
 
     def add(self, node: str, update: dict) -> list[dict]:
@@ -129,6 +140,13 @@ def describe(entry: dict) -> str:
             )
         case "no_recommendation":
             return f"{head} NO RECOMMENDATION: {entry['error']}"
+        case "review":
+            why = f": {entry['reason']}" if entry["reason"] else ""
+            return f"{head} REVIEW by {entry['reviewer']}: {entry['decision']}{why}"
+        case "review_recorded":
+            return f"{head} review saved"
+        case "stored":
+            return f"{head} run closed, result stored"
         case "policy_gate":
             pad = " " * 20
             who = "needs a person" if entry["needs_human"] else "no person needed"

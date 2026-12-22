@@ -5,9 +5,12 @@ tools     runs the tools it chose; records the calls and any failed results
 finalize  asks the model for a structured Recommendation
 policy_gate  plain code recomputes the facts; can only make the decision stricter
 
+Given a RunStore, the graph goes on to the human review and stores the result (see
+agent/review.py): policy_gate -> (human_review -> record_review) -> persist -> END.
+Without one (the evaluation, most tests) it ends after the gate and writes nothing.
+
 The loop ends when the model stops calling tools, when the step budget runs out, or when
-it repeats a call it already made. The reason is saved in state["stop_reason"]. The human
-review is added after the policy gate in Phase 9.
+it repeats a call it already made. The reason is saved in state["stop_reason"].
 """
 
 import json
@@ -16,12 +19,20 @@ from collections.abc import Callable, Sequence
 from langchain_core.exceptions import OutputParserException
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage, ToolMessage
 from langchain_core.tools import BaseTool
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
 from pydantic import ValidationError
 
 from auditlens.agent.policy import GateResult, gate_failed
 from auditlens.agent.prompts import FINAL_REQUEST, SYSTEM_PROMPT
+from auditlens.agent.review import (
+    RunStore,
+    human_review,
+    make_persist,
+    make_record_review,
+    route_after_gate,
+)
 from auditlens.agent.state import AgentState
 from auditlens.config import settings
 from auditlens.schemas import Recommendation
@@ -59,13 +70,16 @@ def answered_only(messages: list[BaseMessage]) -> list[BaseMessage]:
     return messages
 
 
-def graph_step_limit(max_steps: int) -> int:
-    """LangGraph's own cap on node runs, sized so that our step budget always ends the
-    loop first: the agent runs at most max_steps + 1 times (the last only notices the
-    budget is spent), the tools max_steps times, finalize and the gate once each. One
-    spare step. Any
-    extra node run would mean a bug, and LangGraph then raises GraphRecursionError."""
-    return 2 * max_steps + 4
+def graph_step_limit(max_steps: int, with_review: bool = False) -> int:
+    """LangGraph's own cap on node runs in one call, sized so that our step budget always
+    ends the loop first: the agent runs at most max_steps + 1 times (the last only notices
+    the budget is spent), the tools max_steps times, finalize and the gate once each. One
+    spare step. Any extra node run would mean a bug, and LangGraph then raises
+    GraphRecursionError.
+
+    with_review: the first call also runs human_review (where it pauses) or persist. The
+    resume call only runs the last three nodes, far below the cap."""
+    return 2 * max_steps + 4 + int(with_review)
 
 
 def make_graph(
@@ -73,11 +87,21 @@ def make_graph(
     tools: Sequence[BaseTool],
     gate: Callable[[AgentState], GateResult],
     max_steps: int = settings.max_agent_steps,
+    checkpointer: BaseCheckpointSaver | None = None,
+    store: RunStore | None = None,
 ):
     """gate is required: no graph runs without the policy gate. Build it with
-    functools.partial(policy_gate, conn_ro=..., file_hash=...)."""
+    functools.partial(policy_gate, conn_ro=..., file_hash=...).
+
+    checkpointer saves the state after every node (see agent/checkpoint.py). With one,
+    every call needs thread_config(run_id); without one, the graph keeps nothing.
+
+    store turns on the human review and the storing of the result. It needs a
+    checkpointer: a paused run lives in the checkpoints until a reviewer resumes it."""
     if max_steps < 1:
         raise ValueError("max_steps must be at least 1")
+    if store is not None and checkpointer is None:
+        raise ValueError("the human review needs a checkpointer to pause and resume")
     llm_with_tools = llm.bind_tools(tools)
     structured = llm.with_structured_output(Recommendation)
     tool_node = ToolNode(tools, handle_tool_errors=True)
@@ -154,7 +178,20 @@ def make_graph(
     )
     builder.add_edge("tools", "agent")
     builder.add_edge("finalize", "policy_gate")
-    builder.add_edge("policy_gate", END)  # human review comes in Phase 9
+    if store is None:
+        builder.add_edge("policy_gate", END)
+    else:
+        builder.add_node("human_review", human_review)
+        builder.add_node("record_review", make_record_review(store))
+        builder.add_node("persist", make_persist(store))
+        builder.add_conditional_edges(
+            "policy_gate", route_after_gate, {"human_review": "human_review", "persist": "persist"}
+        )
+        builder.add_edge("human_review", "record_review")
+        builder.add_edge("record_review", "persist")
+        builder.add_edge("persist", END)
     # Set explicitly: LangGraph's default cap has changed between versions (25 in older
     # releases, which a budget of 12 or more would hit) and can be set by an env variable.
-    return builder.compile().with_config(recursion_limit=graph_step_limit(max_steps))
+    return builder.compile(checkpointer=checkpointer).with_config(
+        recursion_limit=graph_step_limit(max_steps, with_review=store is not None)
+    )
