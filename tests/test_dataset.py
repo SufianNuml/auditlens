@@ -1,4 +1,5 @@
 import sys
+from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
@@ -159,6 +160,18 @@ def test_test_split_is_frozen(dataset, where):
     root = dataset[0] if where == "generated" else Path(__file__).resolve().parents[1] / "data"
     for rel, digest in FROZEN.items():
         assert sha256_of(root / rel) == digest, rel
+
+
+def test_random_dates_are_the_same_on_every_system():
+    """Faker's date_between draws differently on Windows and on Linux, so CI (Linux)
+    rebuilt other invoices than the ones in data/ (made on Windows). random_date is the
+    Windows draw everywhere: these are the dates Faker gave on Windows for seed 42."""
+    import generate_invoices as g
+
+    g.fake.seed_instance(42)
+    start, end = date(2026, 9, 1), date(2026, 12, 15)
+    days = [g.random_date(start, end) for _ in range(3)]
+    assert days == [date(2026, 9, 22), date(2026, 9, 5), date(2026, 10, 24)]
 
 
 # --- the harder dev invoices (Phase 8 step 4) -----------------------------------------

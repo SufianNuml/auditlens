@@ -1,0 +1,78 @@
+# The quality net: every push and pull request to main is linted, tested and scanned
+# for secrets. Nothing here calls a model or a cloud service, so CI needs no secrets:
+# the tests replace the model with scripted answers (tests/README.md), and the 2 tests
+# that need a real Ollama model are marked `llm` and left out. The evaluation is not run
+# here either: it needs the model, takes hours and varies a little (docs/evaluation.md).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: # a "Run workflow" button on the Actions tab
+
+# read-only by default; no job needs to write anything
+permissions:
+  contents: read
+
+# a newer push to the same branch cancels the run it makes out of date
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12" # as requirements.lock was made with
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install (exact versions from requirements.lock)
+        run: pip install -r requirements.lock && pip install -e .
+      - name: Lint (ruff)
+        run: ruff check src tests scripts evals app
+      - name: Format check (black)
+        run: black --check src tests scripts evals app
+
+  test:
+    name: Tests (no real model)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7 # with git history: a test reads the commit id
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.lock
+      - name: Install (exact versions from requirements.lock)
+        run: pip install -r requirements.lock && pip install -e .
+      - name: Unit and integration tests, with coverage
+        env:
+          # nothing listens here: a test that tried to reach a model would fail, not hang
+          OLLAMA_BASE_URL: http://127.0.0.1:9
+        run: >-
+          pytest -m "not llm" -ra
+          --cov=auditlens --cov-report=term-missing --cov-fail-under=95
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # to list the commits of a pull request
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history, not only the last commit
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # provided by GitHub, not a stored secret
+          GITLEAKS_ENABLE_COMMENTS: false # would need write access to pull requests

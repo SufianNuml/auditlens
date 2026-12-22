@@ -1,0 +1,34 @@
+# Checks that run on every `git commit`, before anything reaches CI.
+# Set up once:   pip install -r requirements.txt && pre-commit install
+# Run by hand:   pre-commit run --all-files
+# The commit-message check needs its own hook: pre-commit install --hook-type commit-msg
+#
+# ruff and black are pinned to the versions in requirements.lock, so this hook, the
+# editor and CI never disagree about the same code. Update them together.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.12.0
+    hooks:
+      - id: black
+
+  # Secrets: scans what is being committed (API keys, tokens, private keys).
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.0
+    hooks:
+      - id: gitleaks
+
+  # Commit messages: type: summary (feat, fix, test, docs, ci, chore, ...), as since Phase 1.
+  # Local, no download. Git's own "Merge ..." and "Revert ..." messages are allowed.
+  - repo: local
+    hooks:
+      - id: conventional-commit
+        name: conventional commit message
+        language: pygrep
+        entry: '\A(?!((feat|fix|test|docs|ci|chore|refactor|perf|build|style|revert)(\([a-z0-9._/-]+\))?!?: \S|Merge |Revert ))'
+        args: [--multiline]
+        stages: [commit-msg]
