@@ -18,10 +18,12 @@ REQUIRED = [
 
 
 def is_blank(value: object) -> bool:
+    """True for None or a string of only spaces."""
     return value is None or (isinstance(value, str) and not value.strip())
 
 
 def missing_fields(inv: Invoice) -> list[str]:
+    """Blank required fields, plus line_items when there are none and supplier_trn_invalid_format when the TRN is not 15 digits."""
     missing = [name for name in REQUIRED if is_blank(getattr(inv, name))]
     if not inv.line_items:
         missing.append("line_items")

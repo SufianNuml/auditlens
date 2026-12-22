@@ -58,6 +58,7 @@ def _bad_arguments(error: ValidationError) -> str:
 
 
 def build_tools(ctx: RunContext, conn_ro: sqlite3.Connection, llm) -> list[BaseTool]:
+    """The agent's four tools for one invoice. The database tools read only through conn_ro."""
     inv = ctx.invoice
 
     def calculations() -> ToolResult:

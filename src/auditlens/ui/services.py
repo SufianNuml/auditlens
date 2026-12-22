@@ -47,6 +47,8 @@ def project_path(path: str | Path) -> str:
 
 @dataclass(frozen=True)
 class Services:
+    """What the app's pages share: database path, checkpointer, model and upload folder."""
+
     db_path: str
     checkpointer: SqliteSaver
     llm: object
@@ -64,6 +66,7 @@ class Services:
         )
 
     def close(self) -> None:
+        """Close the checkpoint database."""
         close_checkpointer(self.checkpointer)
 
 

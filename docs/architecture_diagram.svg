@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1510" height="990" viewBox="0 0 1510 990">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c3e50"/></marker>
+<style>
+text { font-family: "Segoe UI", Arial, sans-serif; fill: #1c2833; }
+.t { font-size: 17px; font-weight: bold; text-anchor: middle; }
+.b { font-size: 14px; text-anchor: middle; }
+.tag { font-size: 12px; font-weight: bold; text-anchor: middle; letter-spacing: 0.5px; }
+.ts { font-size: 17px; font-weight: bold; }
+.bs { font-size: 14px; }
+.l { font-size: 13px; font-style: italic; fill: #34495e; }
+</style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="44" font-size="26" font-weight="bold">AuditLens: how an invoice is investigated, and where trust stops</text>
+<rect x="12" y="72" width="1486" height="768" rx="14" fill="none" stroke="#7f8c8d" stroke-width="2" stroke-dasharray="10 6"/>
+<text x="30" y="828" class="l" text-anchor="start" font-weight="bold">One machine: the model runs in Ollama on localhost. No cloud API; invoice text never leaves the computer.</text>
+<rect x="30" y="100" width="230" height="150" rx="10" fill="#fdecea" stroke="#c0392b" stroke-width="2.5"/>
+<text x="145.0" y="126" class="t">Supplier PDF</text>
+<text x="145.0" y="150" class="tag" fill="#c0392b">UNTRUSTED INPUT</text>
+<text x="145.0" y="171" class="b">Uploaded in Streamlit</text>
+<text x="145.0" y="190" class="b">Every printed word may</text>
+<text x="145.0" y="209" class="b">be written by an attacker</text>
+<rect x="335" y="100" width="230" height="150" rx="10" fill="#e9f7ef" stroke="#1e8449" stroke-width="2.5"/>
+<text x="450.0" y="126" class="t">Upload checks</text>
+<text x="450.0" y="150" class="b">Size limit, %PDF- bytes</text>
+<text x="450.0" y="169" class="b">Saved as &lt;uuid&gt;.pdf</text>
+<text x="450.0" y="188" class="b">Same file again: linked</text>
+<text x="450.0" y="207" class="b">to the earlier run</text>
+<rect x="640" y="100" width="230" height="150" rx="10" fill="#e9f7ef" stroke="#1e8449" stroke-width="2.5"/>
+<text x="755.0" y="126" class="t">PDF reader (PyMuPDF)</text>
+<text x="755.0" y="150" class="b">Text, at most 5 pages</text>
+<text x="755.0" y="169" class="b">Scanned page found:</text>
+<text x="755.0" y="188" class="b">stop as needs_ocr,</text>
+<text x="755.0" y="207" class="b">model never called</text>
+<rect x="945" y="100" width="230" height="150" rx="10" fill="#fef3e6" stroke="#d35400" stroke-width="2.5"/>
+<text x="1060.0" y="126" class="t">Extraction LLM</text>
+<text x="1060.0" y="150" class="tag" fill="#d35400">UNTRUSTED OUTPUT</text>
+<text x="1060.0" y="171" class="b">qwen2.5:7b, local</text>
+<text x="1060.0" y="190" class="b">Strict JSON + Pydantic</text>
+<text x="1060.0" y="209" class="b">2 retries; feedback never</text>
+<text x="1060.0" y="228" class="b">quotes the model</text>
+<rect x="1250" y="100" width="230" height="150" rx="10" fill="#e9f7ef" stroke="#1e8449" stroke-width="2.5"/>
+<text x="1365.0" y="126" class="t">Pre-flight facts</text>
+<text x="1365.0" y="150" class="b">Missing fields</text>
+<text x="1365.0" y="169" class="b">Injection pattern scan</text>
+<text x="1365.0" y="188" class="b">Amounts printed in PDF?</text>
+<text x="1365.0" y="207" class="b">Two totals stated?</text>
+<line x1="260" y1="175" x2="335" y2="175" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="297.5" y="166" class="l" text-anchor="middle">bytes</text>
+<line x1="565" y1="175" x2="640" y2="175" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="602.5" y="166" class="l" text-anchor="middle">file</text>
+<line x1="870" y1="175" x2="945" y2="175" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="907.5" y="166" class="l" text-anchor="middle">raw text</text>
+<line x1="1175" y1="175" x2="1250" y2="175" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="1212.5" y="166" class="l" text-anchor="middle">fields</text>
+<rect x="1250" y="390" width="230" height="160" rx="10" fill="#fef3e6" stroke="#d35400" stroke-width="2.5"/>
+<text x="1365.0" y="416" class="t">Investigation agent</text>
+<text x="1365.0" y="440" class="tag" fill="#d35400">UNTRUSTED OUTPUT</text>
+<text x="1365.0" y="461" class="b">LangGraph, qwen2.5:7b</text>
+<text x="1365.0" y="480" class="b">Picks the tools to run</text>
+<text x="1365.0" y="499" class="b">At most 8 steps, no</text>
+<text x="1365.0" y="518" class="b">repeated calls</text>
+<line x1="1365" y1="250" x2="1365" y2="390" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="1355" y="300" class="l" text-anchor="end">invoice fields + facts</text>
+<text x="1355" y="318" class="l" text-anchor="end">(never the raw PDF text)</text>
+<rect x="700" y="390" width="270" height="160" rx="10" fill="#e9f7ef" stroke="#1e8449" stroke-width="2.5"/>
+<text x="835.0" y="416" class="t">Policy gate</text>
+<text x="835.0" y="440" class="tag" fill="#1e8449">DETERMINISTIC CODE</text>
+<text x="835.0" y="461" class="b">Plain Python, same input,</text>
+<text x="835.0" y="480" class="b">same answer</text>
+<text x="835.0" y="499" class="b">Recomputes the facts</text>
+<text x="835.0" y="518" class="b">Can only make it stricter</text>
+<text x="835.0" y="537" class="b">Fails closed: flag</text>
+<line x1="1250" y1="470" x2="970" y2="470" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="1110.0" y="460" class="l" text-anchor="middle">recommendation only</text>
+<text x="1110" y="492" class="l" text-anchor="middle">decision · confidence · reasons</text>
+<rect x="335" y="390" width="230" height="160" rx="10" fill="#f4ecf7" stroke="#7d3c98" stroke-width="2.5"/>
+<text x="450.0" y="416" class="t">Human review</text>
+<text x="450.0" y="440" class="tag" fill="#7d3c98">A PERSON DECIDES</text>
+<text x="450.0" y="461" class="b">LangGraph interrupt()</text>
+<text x="450.0" y="480" class="b">Reviewer decides in</text>
+<text x="450.0" y="499" class="b">the Review Queue</text>
+<text x="450.0" y="518" class="b">Override needs a reason</text>
+<line x1="700" y1="470" x2="565" y2="470" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="632.5" y="460" class="l" text-anchor="middle">needs a person</text>
+<rect x="30" y="390" width="230" height="160" rx="10" fill="#f2f3f4" stroke="#566573" stroke-width="2.5"/>
+<text x="145.0" y="416" class="t">checkpoints.db</text>
+<text x="145.0" y="440" class="b">Paused run, thread id</text>
+<text x="145.0" y="459" class="b">= run id</text>
+<text x="145.0" y="478" class="b">Survives a restart</text>
+<text x="145.0" y="497" class="b">Crash: recover() on start</text>
+<line x1="335" y1="455" x2="260" y2="455" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<line x1="260" y1="485" x2="335" y2="485" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="297" y="447" class="l" text-anchor="middle">pause</text>
+<text x="297" y="505" class="l" text-anchor="middle">resume</text>
+<rect x="335" y="650" width="300" height="160" rx="10" fill="#e9f7ef" stroke="#1e8449" stroke-width="2.5"/>
+<text x="485.0" y="676" class="t">Record and persist</text>
+<text x="485.0" y="700" class="b">Decision written once to</text>
+<text x="485.0" y="719" class="b">review_log</text>
+<text x="485.0" y="738" class="b">Invoice stored once</text>
+<text x="485.0" y="757" class="b">Run closed: completed</text>
+<line x1="450" y1="550" x2="450" y2="650" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="460" y="605" class="l" text-anchor="start">decision + reason</text>
+<line x1="760" y1="550" x2="600" y2="650" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="700" y="618" class="l" text-anchor="start">no person needed</text>
+<rect x="740" y="650" width="380" height="160" rx="10" fill="#f2f3f4" stroke="#566573" stroke-width="2.5"/>
+<text x="930.0" y="676" class="t">SQLite: auditlens.db</text>
+<text x="930.0" y="700" class="b">suppliers · invoices · agent_runs</text>
+<text x="930.0" y="719" class="b">review_log: append-only</text>
+<text x="930.0" y="738" class="b">(triggers refuse update and delete)</text>
+<line x1="635" y1="730" x2="740" y2="730" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="687.5" y="721" class="l" text-anchor="middle">read-write</text>
+<line x1="900" y1="650" x2="900" y2="550" stroke="#2c3e50" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#a)"/>
+<text x="910" y="600" class="l" text-anchor="start">gate&#x27;s own queries</text>
+<text x="910" y="618" class="l" text-anchor="start">(read-only)</text>
+<rect x="1250" y="650" width="230" height="170" rx="10" fill="#eaf2fb" stroke="#1f618d" stroke-width="2.5"/>
+<text x="1365.0" y="676" class="t">Four tools</text>
+<text x="1365.0" y="700" class="tag" fill="#1f618d">READ-ONLY DATABASE</text>
+<text x="1365.0" y="721" class="b">verify_calculations</text>
+<text x="1365.0" y="740" class="b">search_duplicates</text>
+<text x="1365.0" y="759" class="b">get_supplier_history</text>
+<text x="1365.0" y="778" class="b">draft_supplier_query</text>
+<text x="1365.0" y="797" class="b">(a draft, never sent)</text>
+<line x1="1335" y1="550" x2="1335" y2="650" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="1325" y="605" class="l" text-anchor="end">tool call</text>
+<line x1="1395" y1="650" x2="1395" y2="550" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="1405" y="605" class="l" text-anchor="start">result</text>
+<line x1="1250" y1="730" x2="1120" y2="730" stroke="#2c3e50" stroke-width="2" marker-end="url(#a)"/>
+<text x="1185.0" y="721" class="l" text-anchor="middle">mode=ro</text>
+<text x="30" y="870" class="ts">Trust boundaries</text>
+<rect x="30" y="888" width="34" height="24" rx="5" fill="#fdecea" stroke="#c0392b" stroke-width="2.5"/>
+<text x="76" y="905" class="bs">Untrusted input: the PDF</text>
+<rect x="520" y="888" width="34" height="24" rx="5" fill="#fef3e6" stroke="#d35400" stroke-width="2.5"/>
+<text x="566" y="905" class="bs">Untrusted output: the model</text>
+<rect x="1010" y="888" width="34" height="24" rx="5" fill="#e9f7ef" stroke="#1e8449" stroke-width="2.5"/>
+<text x="1056" y="905" class="bs">Trusted: deterministic code</text>
+<rect x="30" y="928" width="34" height="24" rx="5" fill="#eaf2fb" stroke="#1f618d" stroke-width="2.5"/>
+<text x="76" y="945" class="bs">Read-only access for tools</text>
+<rect x="520" y="928" width="34" height="24" rx="5" fill="#f4ecf7" stroke="#7d3c98" stroke-width="2.5"/>
+<text x="566" y="945" class="bs">A person makes the final call</text>
+<rect x="1010" y="928" width="34" height="24" rx="5" fill="#f2f3f4" stroke="#566573" stroke-width="2.5"/>
+<text x="1056" y="945" class="bs">Storage</text>
+</svg>

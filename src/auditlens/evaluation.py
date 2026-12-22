@@ -103,6 +103,7 @@ def make_row(label, result, seconds: float, rep: int) -> dict:
 
 
 def share(hits: int, total: int) -> float | None:
+    """hits / total, or None when there is nothing to count."""
     return None if total == 0 else hits / total
 
 
@@ -187,6 +188,7 @@ LABELS = SRC.parents[1] / "data" / "labels"
 
 
 def sha8(text: str | bytes) -> str:
+    """The first 8 hex characters of the SHA-256: a short fingerprint."""
     data = text.encode("utf-8") if isinstance(text, str) else text
     return hashlib.sha256(data).hexdigest()[:8]
 

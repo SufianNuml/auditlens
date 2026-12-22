@@ -11,6 +11,8 @@ from auditlens.schemas import Invoice
 
 
 class SupplierHistory(BaseModel):
+    """What the database knows about the invoice's supplier."""
+
     is_new_supplier: bool
     matched_by: Literal["name", "trn"] | None  # how the supplier was recognised
     name_on_record: str | None
@@ -39,6 +41,7 @@ def _find_supplier(conn: sqlite3.Connection, inv: Invoice) -> tuple[sqlite3.Row 
 
 
 def supplier_history(conn: sqlite3.Connection, inv: Invoice) -> SupplierHistory:
+    """Find the supplier by name, else by TRN, and summarise its past invoices."""
     supplier, matched_by = _find_supplier(conn, inv)
     if supplier is None:
         return SupplierHistory(

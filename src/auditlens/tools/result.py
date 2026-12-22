@@ -18,6 +18,7 @@ class ToolResult(BaseModel):
 
     @model_validator(mode="after")
     def error_only_on_failure(self) -> Self:
+        """error is set exactly when ok is false."""
         if self.ok == bool(self.error):
             raise ValueError("error must be set when ok is false, and only then")
         return self

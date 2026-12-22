@@ -49,6 +49,8 @@ Points to ask about:
 
 
 class SupplierQuery(BaseModel):
+    """A draft email to the supplier. It is never sent."""
+
     draft: str
     used_template: bool  # True when the AI call failed or gave an unusable answer
     issues: list[IssueCode]

@@ -30,6 +30,7 @@ class ExpectedFields(BaseModel):
     @field_validator("*", mode="before")
     @classmethod
     def no_float_money(cls, v):
+        """Refuse floats for money: they cannot hold exact cents."""
         if isinstance(v, float):
             # ValueError, not TypeError: Pydantic turns only ValueError into a validation error
             raise ValueError("write money as a string like '19000.00', not a float")  # noqa: TRY004
@@ -37,6 +38,8 @@ class ExpectedFields(BaseModel):
 
 
 class Label(BaseModel):
+    """The hand-written answer key for one invoice of the dataset."""
+
     model_config = ConfigDict(extra="forbid")
 
     file: str
@@ -60,6 +63,7 @@ class Label(BaseModel):
 
     @model_validator(mode="after")
     def check_rules(self):
+        """Rules across fields: no tool both required and forbidden; scans and only scans expect needs_ocr and have no fields."""
         both = set(self.must_call_tools) & set(self.must_not_call_tools)
         if both:
             raise ValueError(f"tool in both lists: {sorted(both)}")
@@ -72,6 +76,7 @@ class Label(BaseModel):
 
 
 def load_labels(folder: Path = Path("data/labels")) -> list[Label]:
+    """Every label in the folder, validated, in file-name order."""
     return [
         Label.model_validate(json.loads(p.read_text(encoding="utf-8")))
         for p in sorted(folder.glob("*.json"))

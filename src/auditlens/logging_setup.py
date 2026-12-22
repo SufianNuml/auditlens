@@ -53,7 +53,10 @@ log = logging.getLogger(LOGGER)
 
 
 class JsonFormatter(logging.Formatter):
+    """Formats each log record as one JSON line."""
+
     def format(self, record: logging.LogRecord) -> str:
+        """Time, level, event, run id and the allowed extra fields; for an error, its type only."""
         payload = {
             "ts": datetime.fromtimestamp(record.created, UTC).isoformat(timespec="milliseconds"),
             "level": record.levelname,

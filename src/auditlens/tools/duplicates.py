@@ -19,6 +19,8 @@ SAME_SUPPLIER = "(s.name_normalized = :name OR s.trn = :trn)"
 
 
 class DuplicateMatch(BaseModel):
+    """An earlier stored invoice that may be the same one, and the reason."""
+
     invoice_id: int
     invoice_number: str | None
     invoice_date: str | None
@@ -28,11 +30,14 @@ class DuplicateMatch(BaseModel):
 
 
 class DuplicateReport(BaseModel):
+    """All possible duplicates, and the rules that could not run because a value was missing."""
+
     matches: list[DuplicateMatch]  # strongest reason first, each invoice only once
     not_checked: list[Reason]
 
 
 def find_duplicates(conn: sqlite3.Connection, inv: Invoice, file_hash: str) -> DuplicateReport:
+    """Earlier stored invoices with the same file, supplier and number, or supplier, total and date."""
     values = {
         "hash": file_hash,
         "name": normalize_supplier_name(inv.supplier_name or "") or None,

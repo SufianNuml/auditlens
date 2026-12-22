@@ -27,6 +27,8 @@ OCR = "No readable text found. OCR is not supported in v1."
 
 @dataclass(frozen=True)
 class Failure:
+    """A failure explained for the user: what happened, what to do, whether to retry."""
+
     title: str
     detail: str = ""
     fix: str = ""  # a command or action that solves it

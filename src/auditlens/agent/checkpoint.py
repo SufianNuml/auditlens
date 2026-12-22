@@ -34,6 +34,7 @@ def open_checkpointer(path: str | Path = settings.checkpoint_path) -> SqliteSave
 
 
 def close_checkpointer(saver: SqliteSaver) -> None:
+    """Close the checkpoint database connection."""
     saver.conn.close()
 
 

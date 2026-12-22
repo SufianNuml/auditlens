@@ -69,6 +69,7 @@ def money_text(value: Decimal | None) -> str | None:
 
 
 def now() -> str:
+    """The current UTC time as an ISO string, to the second."""
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
@@ -95,6 +96,7 @@ def transaction(conn: sqlite3.Connection) -> Iterator[None]:
 
 # ------------------------------------------------------------------ runs
 def create_run(conn: sqlite3.Connection, file_name: str, file_hash: str) -> str:
+    """Add a run row with status 'extracting' and return its new id."""
     run_id = str(uuid.uuid4())
     with transaction(conn):
         conn.execute(
@@ -135,6 +137,7 @@ def _run_dict(row: sqlite3.Row) -> dict:
 
 
 def load_run(conn: sqlite3.Connection, run_id: str) -> dict | None:
+    """One run as a dict, or None if there is no such run."""
     row = conn.execute("SELECT * FROM agent_runs WHERE id = ?", (run_id,)).fetchone()
     return _run_dict(row) if row else None
 

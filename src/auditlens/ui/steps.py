@@ -17,6 +17,7 @@ DECISIONS = {"clear": "clear", "flag": "flag", "request_info": "request more inf
 
 
 def tool_label(tool: str) -> str:
+    """A tool's name as the user sees it."""
     return TOOL_NAMES.get(tool, tool)
 
 

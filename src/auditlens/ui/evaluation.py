@@ -46,12 +46,14 @@ def load_results(folder: Path = RESULTS) -> list[dict]:
 
 
 def title(result: dict) -> str:
+    """A results file's name in the picker: label, split and date."""
     meta = result["meta"]
     partial = " (stopped early)" if result.get("partial") else ""
     return f"{meta['label']} · {meta['split']} split · {meta.get('date', '')}{partial}"
 
 
 def show(value, kind: str) -> str:
+    """A metric value as text: a percentage, a number, or a dash when missing."""
     if value is None:
         return "—"
     if kind == "pct":
@@ -62,6 +64,7 @@ def show(value, kind: str) -> str:
 
 
 def metric_rows(result: dict) -> list[dict]:
+    """Table rows for the metrics of a results file, with whether each goal was met."""
     summary, goals = result["summary"], result.get("goals_met") or {}
     rows = []
     for key, label, kind in METRICS:
@@ -93,6 +96,7 @@ def false_clears(result: dict) -> dict:
 
 
 def confusion_rows(result: dict) -> list[dict]:
+    """Table rows counting expected against final decisions."""
     rows = []
     for pair, count in (result["summary"].get("confusion") or {}).items():
         expected, final = pair.split("->")

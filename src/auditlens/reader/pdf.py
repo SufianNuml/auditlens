@@ -10,6 +10,7 @@ class PdfReadError(Exception):
 
 
 def sha256_file(path: str) -> str:
+    """The SHA-256 of a file, read in 1 MB pieces."""
     digest = hashlib.sha256()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1024 * 1024), b""):
@@ -18,6 +19,7 @@ def sha256_file(path: str) -> str:
 
 
 def extract_text(path: str, max_pages: int = 5) -> str:
+    """The text of all pages. Raises PdfReadError for a file that is not a readable PDF of 1 to max_pages pages."""
     try:
         doc = pymupdf.open(path)
     except Exception as exc:
