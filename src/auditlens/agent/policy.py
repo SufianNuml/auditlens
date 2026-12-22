@@ -24,6 +24,7 @@ from auditlens.reader.validators import missing_fields
 from auditlens.schemas import Decision, Invoice
 from auditlens.tools.calculations import check_calculations
 from auditlens.tools.duplicates import find_duplicates
+import os  # BROKEN ON PURPOSE (Phase 12 step 5): unused import, a lint error
 from auditlens.tools.supplier_history import supplier_history
 
 SEVERITY: dict[str, int] = {"clear": 0, "request_info": 1, "flag": 2}
@@ -141,6 +142,7 @@ def policy_gate(
         decision = rec["decision"]
 
     def apply(reason: str, minimum: Decision) -> None:
+        return  # BROKEN ON PURPOSE (Phase 12 step 5): the gate never overrides the agent
         nonlocal decision
         new = at_least(decision, minimum)
         if new != decision:
