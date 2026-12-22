@@ -111,9 +111,15 @@ def make_graph(
         """[name, args] for loop protection. The model sometimes invents arguments for
         tools that take none; those are ignored by the tool, so they are ignored here too.
         Otherwise the same call with different made-up arguments would not count as a
-        repeat."""
+        repeat. List arguments are compared in sorted order."""
         known = real_args.get(call["name"], set())
-        args = {k: v for k, v in call["args"].items() if k in known}
+        # a list argument is a set of choices (the issue codes): the same issues in
+        # another order are the same call (docs/failure_scenarios.md, scenario 5)
+        args = {
+            k: sorted(v, key=str) if isinstance(v, list) else v
+            for k, v in call["args"].items()
+            if k in known
+        }
         return [call["name"], json.dumps(args, sort_keys=True, default=str)]
 
     def agent_node(state: AgentState) -> dict:

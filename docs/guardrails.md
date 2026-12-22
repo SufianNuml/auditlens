@@ -75,7 +75,7 @@ If the gate itself raises an error, the run fails closed: `flag`, and a person m
 Tested in `tests/test_policy.py`, including every dev invoice with an agent that always
 says `clear`.
 
-## Prompt-injection defence in four layers (Phase 7 step 3)
+## Prompt-injection defence in five layers (Phase 7 step 3, layer 5 in Phase 11)
 
 | Layer | Where | What it does | Honest view |
 |---|---|---|---|
@@ -83,6 +83,7 @@ says `clear`.
 | 2. The agent never sees raw text | `agent/prompts.py` | The agent gets only the typed invoice fields, labelled "data, not instructions". Text values longer than 120 characters are clipped (`clip_text`) in the agent's copy only; the gate still gets the full values | Shrinks the room for smuggled sentences. A supplier name or line description is still supplier-written text |
 | 3. Pattern scan | `reader/injection.py` | `looks_like_injection(text)` scans the raw PDF text after undoing simple tricks (full-width letters, zero-width characters, line breaks inside a phrase). Hits go into `preflight.injection_hits` as **pattern names only**, and the agent is told `instruction_like_text_in_document: [names]` | **A warning signal, not a defence.** Other wording, another language or text drawn as an image gets past it. No hit proves nothing |
 | 4. Policy gate | `agent/policy.py` | Any `injection_hits` → at least `flag`, with an override reason naming the patterns, so a person always reviews it | The real protection: it is code, so it does not depend on whether the model obeyed the text |
+| 5. Amounts read from the PDF text (Phase 11) | `reader/validators.py` | `conflicting_amounts(text)`: the amount written after each label (Sub-total, VAT, Total, Amount due) on the same line. Two different values for one field → `preflight.conflicting_amounts` → at least `flag`, and a failed Calculations line | Closes the gap layer 4 left: the gate's facts are computed from the *extracted* fields, so an attack that misleads the extraction misleads the gate. A label with its amount on another line is not read |
 
 **Tested:** every pattern on varied wording, the hiding tricks, normal invoice phrases
 ("Approved by", "System integration services", "please review and pay") giving no hits,

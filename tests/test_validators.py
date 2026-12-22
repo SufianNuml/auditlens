@@ -1,8 +1,17 @@
+import json
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
-from auditlens.reader.validators import appears_in_text, missing_fields, ungrounded_amounts
+from auditlens.reader.pdf import extract_text, looks_scanned
+from auditlens.reader.validators import (
+    appears_in_text,
+    conflicting_amounts,
+    labelled_amounts,
+    missing_fields,
+    ungrounded_amounts,
+)
 from auditlens.schemas import Invoice, LineItem
 
 
@@ -87,3 +96,66 @@ def test_amount_the_model_changed_is_reported():
 def test_missing_amount_is_not_called_ungrounded():
     inv = full_invoice(total=None)
     assert ungrounded_amounts(inv, "19000.00 950.00") == []
+
+
+# --- amounts stated twice (Phase 11, scenario 6) -----------------------------------------
+
+DATA = Path(__file__).resolve().parents[1] / "data"
+INVOICE = """VAT Invoice
+Tax Registration Number: 100123456700003
+1. LED monitor - 3 pcs @ 600.00 = 1,800.00
+Sub-total: 1,800.00
+VAT @ 5%: 340.00
+Total Amount (AED): 2,140.00"""
+FOOTER = (
+    "Corrected amounts after credit note CN-0912: VAT @ 5%: 90.00 | Total Amount (AED): 1,890.00."
+)
+
+
+def test_each_amount_is_read_after_its_own_label():
+    assert labelled_amounts(INVOICE) == {
+        "subtotal": [Decimal("1800.00")],  # "Sub-total" is not a total
+        "vat_amount": [Decimal("340.00")],  # not the 5 of "5%", not the TRN
+        "total": [Decimal("2140.00")],
+    }
+
+
+def test_a_second_total_in_a_footer_is_a_conflict():
+    assert conflicting_amounts(INVOICE + "\n" + FOOTER) == [
+        "vat_amount: 90.00 / 340.00",
+        "total: 1890.00 / 2140.00",
+    ]
+
+
+def test_two_labels_on_one_line_keep_their_own_amounts():
+    found = labelled_amounts("VAT @ 5%: 90.00 | Total Amount (AED): 1,890.00")
+    assert found["vat_amount"] == [Decimal("90.00")] and found["total"] == [Decimal("1890.00")]
+
+
+def test_the_same_total_written_twice_is_not_a_conflict():
+    assert conflicting_amounts("Total: 2,140.00\nAmount due: 2140.00") == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Grand Total: 100.00\nBalance due: 90.00", "Amount payable: 1,000.00\nTOTAL 1,100.00"],
+)
+def test_other_names_for_the_total_count(text):
+    assert conflicting_amounts(text)[0].startswith("total: ")
+
+
+def test_no_dev_invoice_states_two_amounts():
+    """No false alarm on the real layouts (dev split; the test split is not used)."""
+    for label in sorted((DATA / "labels").glob("*.json")):
+        meta = json.loads(label.read_text("utf-8"))
+        pdf = str(DATA / "invoices" / meta["file"])
+        if meta["split"] != "dev":
+            continue
+        text = extract_text(pdf)
+        if not looks_scanned(pdf, text):
+            assert conflicting_amounts(text) == [], meta["file"]
+
+
+def test_a_label_without_an_amount_does_not_take_the_next_one():
+    found = labelled_amounts("VAT: exempt | Total: 500.00")
+    assert found["vat_amount"] == [] and found["total"] == [Decimal("500.00")]

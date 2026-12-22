@@ -17,7 +17,7 @@ from auditlens.config import settings
 from auditlens.labels import Label, load_labels
 from auditlens.llm import make_chat
 from auditlens.reader.extractor import ExtractionFailed, extract_invoice
-from auditlens.reader.pdf import extract_text, is_probably_scanned
+from auditlens.reader.pdf import extract_text, looks_scanned
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 FIELDS = [
@@ -68,7 +68,7 @@ def main(ids: list[str]) -> None:
     hits = total = 0
     for label in labels:
         text = extract_text(str(DATA / "invoices" / label.file))
-        if is_probably_scanned(text):
+        if looks_scanned(str(DATA / "invoices" / label.file), text):
             print(f"{label.file:40} skipped (scanned)", flush=True)
             continue
         start = time.perf_counter()

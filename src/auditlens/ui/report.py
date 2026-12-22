@@ -51,6 +51,19 @@ def decision_text(decision: str | None) -> str:
     return DECISIONS.get(decision, "none") if decision else "none"
 
 
+def same_file_notice(record: dict) -> str | None:
+    """For a run that only recorded a resubmission of the same file (Phase 11)."""
+    first = record["trace"][0] if record["trace"] else None
+    if not first or first["event"] != "same_file":
+        return None
+    stored = record["stored_invoice"]
+    where = f" Its invoice is stored as #{stored['id']} ({stored['status']})." if stored else ""
+    return (
+        f"The same file was uploaded again. Not investigated again, no model was called: "
+        f"see the original run `{first['original_run']}` ({first['original_status']}).{where}"
+    )
+
+
 def gate_notice(record: dict) -> str | None:
     """'Agent said clear; the policy gate changed it to flag: <reasons>', or None."""
     overrides = record["overrides"]
@@ -100,15 +113,24 @@ def recommendation_entry(trace: list[dict]) -> dict | None:
     return next((e for e in reversed(trace) if e["event"] == "recommendation"), None)
 
 
+STOP_TEXT = {
+    "repeated_call": "loop protection: the agent asked for a call it had already made",
+    "step_limit": "the step budget ran out before the agent finished",
+}
+
+
 def trace_rows(trace: list[dict]) -> list[dict]:
-    """The tool calls and results, one row each."""
+    """The tool calls and results, one row each, and where the loop was stopped."""
     rows = []
     for e in trace:
         if e["event"] == "tool_call":
             args = "" if e["args"] in ({}, "") else json.dumps(e["args"], default=str)
-            rows.append(
-                {"#": e["seq"], "Step": f"call {e['tool']}", "Detail": args or "(no arguments)"}
-            )
+            step = f"call {e['tool']}" + (" (repeat, not run)" if e.get("not_run") else "")
+            rows.append({"#": e["seq"], "Step": step, "Detail": args or "(no arguments)"})
+        elif e["event"] == "stop" and e["reason"] != "no_more_tools":
+            rows.append({"#": e["seq"], "Step": "stopped", "Detail": STOP_TEXT[e["reason"]]})
+        elif e["event"] == "step_limit":
+            rows.append({"#": e["seq"], "Step": "stopped", "Detail": STOP_TEXT["step_limit"]})
         elif e["event"] == "tool_result":
             detail = e["summary"] if e["ok"] else f"FAILED: {e['error']}"
             rows.append({"#": e["seq"], "Step": f"{e['tool']} answered", "Detail": detail})
@@ -135,6 +157,8 @@ def render_report(record: dict, key: str) -> None:
             if record["outcome"]:
                 st.caption(f"Acted on: {decision_text(record['outcome'])}")
 
+        if same := same_file_notice(record):
+            st.warning(same, icon="📄")
         if notice := gate_notice(record):
             st.warning(notice, icon="🛡️")
         if record["human_reasons"]:

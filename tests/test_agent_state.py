@@ -136,7 +136,7 @@ def test_task_contains_invoice_and_preflight_facts():
 def test_task_says_none_when_nothing_is_wrong():
     inv = make_invoice()
     task = build_task(inv.model_dump(mode="json"), build_preflight(inv, TEXT).model_dump())
-    assert task.count('"none"') == 4  # missing, must provide, ungrounded, injection
+    assert task.count('"none"') == 5  # missing, must provide, ungrounded, injection, conflicts
 
 
 # --- system prompt ------------------------------------------------------------

@@ -58,6 +58,7 @@ def build_task(invoice: dict, preflight: dict) -> str:
         "amounts_not_found_in_pdf_text": preflight["ungrounded_amounts"] or "none",
         # names of the patterns found, never the document's own words
         "instruction_like_text_in_document": preflight["injection_hits"] or "none",
+        "different_amounts_stated_for": preflight.get("conflicting_amounts") or "none",
     }
     return (
         "Investigate this invoice.\n\n"

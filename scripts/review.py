@@ -128,6 +128,9 @@ def main() -> None:
     }[args.command]
     saver = open_checkpointer(args.checkpoints)
     try:
+        if args.command in ("queue", "decide"):
+            for run_id in pipeline(args, saver).recover():
+                print(f"run {run_id}: finished with the decision recorded before a crash")
         command(args, saver)
     finally:
         close_checkpointer(saver)

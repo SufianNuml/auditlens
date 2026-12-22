@@ -249,6 +249,44 @@ def test_clear_without_any_tool_evidence_goes_to_a_person(conn):
     assert "clear without evidence" in result.human_reasons[0]
 
 
+def test_a_failed_tool_is_not_evidence(conn):
+    """Phase 11, scenario 4: the duplicate search failed and the real model cited it
+    anyway ("No duplicates found (search_duplicates, despite database error)")."""
+    state = state_for(
+        make_invoice(),
+        evidence=("verify_calculations", "search_duplicates"),
+        ran=("verify_calculations", "search_duplicates"),
+        tool_errors=[{"tool": "search_duplicates", "error": "OperationalError: malformed"}],
+    )
+    result = gate(conn, state)
+    assert result.unsupported_evidence == ["search_duplicates"]
+    assert result.needs_human is True
+    assert "the agent cited a tool that failed as evidence: search_duplicates" in (
+        result.human_reasons
+    )
+    assert "tool errors: search_duplicates" in result.human_reasons
+
+
+def test_clear_citing_only_failed_tools_has_no_evidence(conn):
+    state = state_for(
+        make_invoice(),
+        evidence=("search_duplicates",),
+        ran=("search_duplicates",),
+        tool_errors=[{"tool": "search_duplicates", "error": "boom"}],
+    )
+    assert "clear without evidence from a tool that worked" in gate(conn, state).human_reasons
+
+
+def test_a_failed_tool_that_is_not_cited_adds_no_evidence_reason(conn):
+    state = state_for(
+        make_invoice(),
+        ran=("verify_calculations", "get_supplier_history"),
+        tool_errors=[{"tool": "get_supplier_history", "error": "boom"}],
+    )
+    reasons = gate(conn, state).human_reasons
+    assert reasons == ["tool errors: get_supplier_history"]
+
+
 # --- no recommendation, and the gate itself failing -----------------------------------------
 
 

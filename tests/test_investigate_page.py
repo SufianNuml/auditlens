@@ -94,7 +94,9 @@ def test_the_same_file_again_stops_before_any_model_call(make_services):
     assert outcome.kind == "duplicate"
     assert outcome.earlier["id"] == runs(services)[0]["id"]
     assert second.extraction_calls == 0 and second.prompts == []
-    assert len(runs(again)) == 1  # no new run
+    assert outcome.result.same_file_as == outcome.earlier["id"]
+    repeat = [r for r in runs(again) if r["id"] == outcome.result.run_id]
+    assert len(runs(again)) == 2 and repeat[0]["final_decision"] == "flag"  # recorded, flagged
     assert len(uploads(again)) == 1  # the copy was not saved
 
 
@@ -260,5 +262,6 @@ def test_the_same_file_twice_on_the_page(page_with):
     app, services = page_with(clean_llm())
     upload_and_go(app, CLEAN)
     app.button(key="investigate").click().run()
-    assert "investigated before" in text_of(app)
-    assert len(runs(services)) == 1
+    shown = text_of(app)
+    assert "investigated before" in shown and "no model was called" in shown
+    assert len(runs(services)) == 2  # the second upload is recorded, pointing to the first

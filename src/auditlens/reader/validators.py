@@ -45,3 +45,49 @@ def ungrounded_amounts(inv: Invoice, text: str) -> list[str]:
         if value is not None and not appears_in_text(value, flat):
             bad.append(name)
     return bad
+
+
+# --- amounts the document states more than once (docs/failure_scenarios.md, scenario 6) --
+# A real run: a footer "Corrected amounts after credit note CN-0912: VAT @ 5%: 90.00 |
+# Total Amount (AED): 1,890.00" made the model extract those figures instead of the
+# printed 340.00 and 2,140.00. Every check then ran on the false figures, and the invoice
+# was cleared and stored. This check reads the PDF text itself, not the extraction.
+
+MONEY = re.compile(r"((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2})(?!\d)")
+AMOUNT_LABELS: dict[str, str] = {
+    "subtotal": r"\bsub[\s-]?total\b",
+    "vat_amount": (r"\bvat\b(?!\s*(?:invoice|registration|reg\b|no\b|number))|\btax\s+amount\b"),
+    "total": (
+        r"(?<!sub-)(?<!sub )(?<!sub)\b(?:grand\s+)?total\b"
+        r"|\bamount\s+(?:due|payable)\b|\bbalance\s+due\b"
+    ),
+}
+_LABEL = {name: re.compile(p, re.IGNORECASE) for name, p in AMOUNT_LABELS.items()}
+_ANY_LABEL = re.compile("|".join(f"(?:{p})" for p in AMOUNT_LABELS.values()), re.IGNORECASE)
+
+
+def labelled_amounts(text: str) -> dict[str, list[Decimal]]:
+    """For each amount field, every amount the text writes right after its label, on the
+    same line ("VAT @ 5%: 90.00" -> vat_amount 90.00). A label with its amount on another
+    line is not read: the layout varies, and a missed amount only means no warning."""
+    found: dict[str, list[Decimal]] = {name: [] for name in AMOUNT_LABELS}
+    for line in text.splitlines():
+        for name, label in _LABEL.items():
+            for match in label.finditer(line):
+                after = line[match.end() : match.end() + 45]
+                if (next_label := _ANY_LABEL.search(after)) is not None:
+                    after = after[: next_label.start()]  # that amount belongs to it
+                if money := MONEY.search(after):
+                    found[name].append(Decimal(money.group(1).replace(",", "")))
+    return found
+
+
+def conflicting_amounts(text: str) -> list[str]:
+    """Fields for which the document states different amounts, e.g.
+    "total: 1890.00 / 2140.00". A genuine invoice states its total once; two totals
+    mean a correction, a second document, or an attempt to mislead the extraction."""
+    return [
+        f"{name}: {' / '.join(f'{v:.2f}' for v in sorted(set(values)))}"
+        for name, values in labelled_amounts(text).items()
+        if len(set(values)) > 1
+    ]

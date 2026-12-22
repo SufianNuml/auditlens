@@ -9,6 +9,7 @@ file will fail the same way again.
 | Refused upload (size, type, pages, password) | "File refused: <plain reason>"          | no    |
 | Scanned PDF                       | "No readable text found. OCR is not supported in v1." | no |
 | Ollama not reachable              | "The local model is not running" + ollama serve   | yes   |
+|   (or stopped while answering)    |   + the address tried and OLLAMA_BASE_URL          |       |
 | Model not installed               | + ollama pull <model>                              | yes   |
 | Model too slow (timeout)          | the limit, and that a retry often works            | yes   |
 | Extraction failed after retries   | the reason                                        | yes   |
@@ -19,6 +20,7 @@ import re
 from dataclasses import dataclass
 
 from auditlens.config import settings
+from auditlens.pipeline import DROPPED_ERROR, UNREACHABLE_ERROR
 
 OCR = "No readable text found. OCR is not supported in v1."
 
@@ -43,12 +45,18 @@ def refused(reason: str) -> Failure:
     return Failure(title=f"File refused: {reason}.")
 
 
-def model_down() -> Failure:
+def model_down(dropped: bool = False) -> Failure:
+    """dropped: Ollama answered at first, then went away (it crashed or was stopped)."""
+    where = settings.ollama_base_url
+    detail = (
+        f"Ollama at {where} stopped while answering: it was closed, or it crashed (for "
+        "example out of GPU memory). Start it again, then try again."
+        if dropped
+        else f"AuditLens could not reach Ollama at {where}. If Ollama is running, check "
+        "OLLAMA_BASE_URL in .env."
+    )
     return Failure(
-        title="The local model is not running.",
-        detail="AuditLens needs Ollama on this machine to read invoices.",
-        fix="ollama serve",
-        retry=True,
+        title="The local model is not running.", detail=detail, fix="ollama serve", retry=True
     )
 
 
@@ -57,7 +65,9 @@ def from_error(error: str) -> Failure:
     kind, _, message = error.partition(": ")
     if kind == "PdfReadError":
         return refused(message)
-    if error == "model server unreachable":
+    if error in (UNREACHABLE_ERROR, DROPPED_ERROR):
+        return model_down(dropped=error == DROPPED_ERROR)
+    if kind == "ConnectTimeout":  # stored by runs before the fix: never connected
         return model_down()
     if kind == "ResponseError" and "not found" in message:
         return Failure(
@@ -77,7 +87,7 @@ def from_error(error: str) -> Failure:
     if kind == "ExtractionFailed":
         return Failure(
             title="The model could not read the invoice fields, even after retries.",
-            detail=f"Last problem: {message}",
+            detail=message[:1].upper() + message[1:],
             retry=True,
         )
     return Failure(title="The investigation failed.", detail=error, retry=True)

@@ -33,7 +33,7 @@ from auditlens.db.repo import connect, create_run, load_run, update_run
 from auditlens.labels import load_labels
 from auditlens.llm import make_chat
 from auditlens.reader.extractor import extract_invoice
-from auditlens.reader.pdf import extract_text, is_probably_scanned, sha256_file
+from auditlens.reader.pdf import extract_text, looks_scanned, sha256_file
 from auditlens.schemas import Invoice
 from auditlens.tools import RunContext, build_tools
 
@@ -60,7 +60,7 @@ def run_one(label, llm, ro_conn, rw_conn, pass_name: str, fresh: bool) -> list[s
     file_hash = sha256_file(str(path))
     run_id = create_run(rw_conn, label.file, file_hash)
     text = extract_text(str(path))
-    if is_probably_scanned(text):
+    if looks_scanned(str(path), text):
         update_run(rw_conn, run_id, status="needs_ocr")
         print(f"  run {run_id}: scanned PDF, the agent never runs on it")
         return []

@@ -23,12 +23,16 @@ def tool_label(tool: str) -> str:
 def step_text(entry: dict) -> str | None:
     """One markdown line for a trace entry, or None for entries not worth a line."""
     match entry["event"]:
+        case "tool_call" if entry.get("not_run"):
+            return f"🔁 Asked for **{entry['tool']}** again: not run (loop protection)"
         case "tool_call":
             return f"🔧 Calling **{entry['tool']}**: {tool_label(entry['tool'])}"
         case "tool_result":
             mark = "✅" if entry["ok"] else "⚠️"
             what = entry["summary"] if entry["ok"] else f"failed: {entry['error']}"
             return f"{mark} {entry['tool']}: {what}"
+        case "stop" if entry.get("reason") == "repeated_call":
+            return "🔁 The agent repeated a tool call: loop protection stopped it"
         case "stop":
             return "🧠 The agent has finished its checks"
         case "step_limit":
@@ -52,4 +56,6 @@ def step_text(entry: dict) -> str | None:
             return f"👤 {entry['reviewer']} decided: {entry['decision']}"
         case "stored":
             return "💾 Result stored"
+        case "same_file":
+            return f"📄 Same file as run {entry['original_run']}: not investigated again"
     return None

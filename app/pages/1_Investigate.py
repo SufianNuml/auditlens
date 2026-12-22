@@ -32,12 +32,14 @@ def run_live(start) -> None:
                 lines.append(text)
 
         outcome = start(on_stage, on_entry)
-        failed = outcome.kind != "done" or outcome.result.status in ("error", "needs_ocr")
-        status.update(
-            label="Investigation stopped" if failed else "Investigation complete",
-            state="error" if failed else "complete",
-            expanded=not lines,
+        failed = outcome.kind not in ("done", "duplicate") or outcome.result.status in (
+            "error",
+            "needs_ocr",
         )
+        label = "Investigation stopped" if failed else "Investigation complete"
+        if outcome.kind == "duplicate":
+            label = "Already investigated: no model was called"
+        status.update(label=label, state="error" if failed else "complete", expanded=not lines)
     result = outcome.result
     st.session_state.run_id = result.run_id if result else None
     st.session_state.investigation = {
@@ -51,6 +53,7 @@ def run_live(start) -> None:
         "earlier_status": outcome.earlier["status"] if outcome.earlier else None,
         "path": outcome.path,
         "display_name": outcome.display_name,
+        "dropped": outcome.dropped,
     }
 
 
@@ -59,7 +62,7 @@ def failure_of(shown: dict) -> Failure | None:
     if shown["kind"] == "rejected":
         return refused(shown["message"])
     if shown["kind"] == "model_down":
-        return model_down()
+        return model_down(dropped=shown.get("dropped", False))
     if shown["status"] == "needs_ocr":
         return Failure(title=OCR)
     if shown["status"] == "error":
@@ -102,8 +105,9 @@ if shown:
             st.caption("The failed run is kept in the History with its trace.")
     elif shown["kind"] == "duplicate":
         st.warning(
-            f"{shown['message']} No new run was started. "
-            f"Earlier run: `{shown['earlier_id']}` ({shown['earlier_status']})."
+            f"{shown['message']} It was not investigated again and no model was called. "
+            f"This upload is recorded as run `{st.session_state.run_id}`, flagged, pointing "
+            f"to the original run `{shown['earlier_id']}` ({shown['earlier_status']})."
         )
         st.page_link(
             "pages/3_History.py",

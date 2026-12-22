@@ -105,6 +105,7 @@ def test_the_documented_fields_and_events():
         "gate_override",
         "awaiting_review",
         "review_recorded",
+        "review_recovered",
         "run_finished",
         "run_error",
     }

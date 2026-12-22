@@ -60,8 +60,16 @@ def events_for(node: str, update: dict) -> list[dict]:
         if update.get("step_limit_hit"):
             return [{"event": "step_limit"}]
         reply = update["messages"][0]
+        # A reply that also stops the loop (loop protection) goes to finalize: its calls
+        # are never run, and the trace must not suggest they were.
+        stopped = bool(update.get("stop_reason"))
         events = [
-            {"event": "tool_call", "tool": c["name"], "args": _args(c["args"])}
+            {
+                "event": "tool_call",
+                "tool": c["name"],
+                "args": _args(c["args"]),
+                **({"not_run": True} if stopped else {}),
+            }
             for c in reply.tool_calls
         ]
         if update.get("stop_reason"):

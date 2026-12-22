@@ -153,6 +153,7 @@ start (the app; `python evals/run_eval.py --json-logs`).
 | `gate_override` | `from_decision`, `decision` |
 | `awaiting_review` | `decision` |
 | `review_recorded` | `decision` (the choice, not the reviewer's name) |
+| `review_recovered` | `decision`: a decision recorded before a crash, applied when the app or review tool starts again |
 | `run_finished` | `status`, `decision`, `steps`, `duration_s` |
 | `run_error` | `error_type`, `duration_s` |
 

@@ -2,6 +2,7 @@
 
 investigate  runs a new investigation up to its end, or up to the pause for a person
 resume_review  sends the reviewer's decision to a paused run and lets it finish
+finish_recorded  finishes a run whose decision was recorded before a crash (scenario 8)
 """
 
 import json
@@ -20,18 +21,30 @@ from auditlens.logging_setup import event
 
 INTERRUPT = "__interrupt__"  # how LangGraph reports a pause in the stream
 PAUSED_AT = ("human_review",)
+# a decision was given, and the process stopped before the run was closed
+PAST_PAUSE = (("record_review",), ("persist",))
 
 
 class ReviewNotPending(Exception):
     """The run is not waiting for a reviewer: finished, failed, or never paused."""
 
 
+class ReviewAlreadyRecorded(ReviewNotPending):
+    """A decision was recorded before a crash; the run was finished with it, not with
+    the new one."""
+
+
 def _stream(graph, graph_input, run_id: str, trace: Trace, on_entry) -> tuple[dict | None, bool]:
     """Run the graph, adding each node's events to the trace. Returns the last state
     and whether the graph stopped at the pause for a person."""
     final, paused = None, False
+    # "sync": each checkpoint is written before the next node starts. With the default
+    # ("async") a crash could lose the last one, and the step that wrote to review_log
+    # would run again after a restart (docs/failure_scenarios.md, scenario 8). Only with
+    # a checkpointer: without one (evaluation), LangGraph 1.3 fails on "sync".
+    durable = {"durability": "sync"} if graph.checkpointer else {}
     for mode, chunk in graph.stream(
-        graph_input, thread_config(run_id), stream_mode=["updates", "values"]
+        graph_input, thread_config(run_id), stream_mode=["updates", "values"], **durable
     ):
         if mode == "values":
             final = chunk
@@ -149,7 +162,9 @@ def resume_review(
 
     graph: built with the same checkpointer and a RunStore. Only the nodes after the gate
     run, so it needs no tools. If a node fails, the trace so far is saved, the run stays
-    'awaiting_review' and the error is raised (recovery is Phase 11).
+    'awaiting_review' and the error is raised. The decision is kept in the checkpoint: the
+    next resume, or recovery when the app starts, finishes the run with it, and raises
+    ReviewAlreadyRecorded for a newer decision (scenario 8).
     """
     review = ReviewDecision.model_validate(answer)
     run = load_run(conn, run_id)
@@ -157,7 +172,15 @@ def resume_review(
         raise LookupError(f"no run with id {run_id}")
     if run["status"] != "awaiting_review":
         raise ReviewNotPending(f"run {run_id} is {run['status']}, not awaiting review")
-    if graph.get_state(thread_config(run_id)).next != PAUSED_AT:
+    paused_at = graph.get_state(thread_config(run_id)).next
+    if paused_at in PAST_PAUSE:
+        recorded = finish_recorded(graph, conn, run_id, on_entry)["review"]
+        raise ReviewAlreadyRecorded(
+            f"run {run_id} already had a decision, recorded before the app stopped: "
+            f"{recorded['decision']} by {recorded['reviewer']}. The run was finished with "
+            "that decision; yours was not applied."
+        )
+    if paused_at != PAUSED_AT:
         raise ReviewNotPending(f"run {run_id} has no paused investigation to resume")
 
     trace = Trace(run["trace_json"])
@@ -168,4 +191,27 @@ def resume_review(
     if paused:  # cannot happen after the check above; never report a waiting run as done
         raise ReviewNotPending(f"run {run_id} is still waiting: the decision was refused")
     event("review_recorded", run_id, decision=review.decision)
+    return final
+
+
+def finish_recorded(
+    graph, conn: sqlite3.Connection, run_id: str, on_entry: Callable[[dict], None] | None = None
+) -> AgentState | None:
+    """Close a run whose reviewer's decision was given, but whose process stopped before
+    the run was closed. The recorded decision is used: nobody is asked again, and the
+    decision is never written twice (record_review skips a run that has one).
+
+    Returns the final state, or None when the run is not in that position.
+    """
+    run = load_run(conn, run_id)
+    if run is None or run["status"] != "awaiting_review":
+        return None
+    if graph.get_state(thread_config(run_id)).next not in PAST_PAUSE:
+        return None
+    trace = Trace(run["trace_json"])
+    try:
+        final, _paused = _stream(graph, None, run_id, trace, on_entry)
+    finally:
+        update_run(conn, run_id, trace_json=trace.entries)
+    event("review_recovered", run_id, decision=final["review"]["decision"])
     return final

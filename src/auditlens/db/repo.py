@@ -148,6 +148,21 @@ def list_runs(conn: sqlite3.Connection, status: str | None = None) -> list[dict]
     return [_run_dict(row) for row in rows]
 
 
+SAME_FILE = "same_file"  # the trace event of a run that only records a resubmission
+HANDLED = ("completed", "awaiting_review")  # a run that settled, or will, its file
+
+
+def original_run(conn: sqlite3.Connection, file_hash: str) -> dict | None:
+    """The first run that investigated this exact file and settled it (or waits for a
+    person to). Runs that only recorded a resubmission do not count, so every later
+    upload points to the same original."""
+    for run in reversed(runs_for_file(conn, file_hash)):  # oldest first
+        trace = run["trace_json"] or []
+        if run["status"] in HANDLED and not (trace and trace[0]["event"] == SAME_FILE):
+            return run
+    return None
+
+
 def runs_for_file(conn: sqlite3.Connection, file_hash: str) -> list[dict]:
     """Every run of this exact file, newest first."""
     rows = conn.execute(
@@ -161,7 +176,13 @@ def runs_for_file(conn: sqlite3.Connection, file_hash: str) -> list[dict]:
 def get_or_create_supplier(
     conn: sqlite3.Connection, name: str, trn: str | None = None, first_seen: str | None = None
 ) -> int:
-    """Find a supplier by normalized name, or add it. A known TRN is never overwritten."""
+    """Find a supplier by normalized name, then by TRN, or add it. A known TRN is never
+    overwritten.
+
+    A UAE TRN belongs to one registered business. Without the TRN lookup, the same
+    supplier written another way ("GULF TECH TRADING CO" for "Gulf Tech Trading LLC")
+    became a second supplier with the same TRN (docs/failure_scenarios.md, scenario 7).
+    """
     key = normalize_supplier_name(name)
     if not key:
         raise ValueError("supplier name is empty")
@@ -169,6 +190,10 @@ def get_or_create_supplier(
         row = conn.execute(
             "SELECT id, trn FROM suppliers WHERE name_normalized = ?", (key,)
         ).fetchone()
+        if row is None and trn:
+            same_trn = conn.execute("SELECT id, trn FROM suppliers WHERE trn = ?", (trn,))
+            matches = same_trn.fetchall()
+            row = matches[0] if len(matches) == 1 else None  # never guess between two
         if row is None:
             return conn.execute(
                 "INSERT INTO suppliers (name, name_normalized, trn, first_seen)"
@@ -228,16 +253,16 @@ def insert_invoice(
 
 def find_stored_invoice(conn: sqlite3.Connection, inv: Invoice, file_hash: str) -> int | None:
     """The id of an invoice already stored with the same file, or with the same supplier
-    and invoice number: the two things the invoices table keeps unique."""
+    (by name or by TRN, as the duplicate search matches it) and invoice number."""
     row = conn.execute("SELECT id FROM invoices WHERE file_hash = ?", (file_hash,)).fetchone()
-    if row is None and inv.invoice_number and inv.supplier_name:
+    number = normalize_invoice_number(inv.invoice_number or "")
+    trn = (inv.supplier_trn or "").strip() or None
+    if row is None and number and (inv.supplier_name or trn):
         row = conn.execute(
             "SELECT i.id FROM invoices i JOIN suppliers s ON s.id = i.supplier_id"
-            " WHERE s.name_normalized = ? AND i.invoice_number_normalized = ?",
-            (
-                normalize_supplier_name(inv.supplier_name),
-                normalize_invoice_number(inv.invoice_number),
-            ),
+            " WHERE (s.name_normalized = ? OR s.trn = ?) AND i.invoice_number_normalized = ?"
+            " ORDER BY i.id",
+            (normalize_supplier_name(inv.supplier_name or ""), trn, number),
         ).fetchone()
     return row["id"] if row else None
 
@@ -259,6 +284,12 @@ def list_invoices(conn: sqlite3.Connection, limit: int = 500) -> list[dict]:
 
 
 # ------------------------------------------------------------------ reviews
+def has_review(conn: sqlite3.Connection, run_id: str) -> bool:
+    """A run is decided once: a decision for it is already in review_log."""
+    found = conn.execute("SELECT 1 FROM review_log WHERE run_id = ? LIMIT 1", (run_id,))
+    return found.fetchone() is not None
+
+
 def append_review(
     conn: sqlite3.Connection, run_id: str, reviewer: str, decision: str, reason: str | None = None
 ) -> int:

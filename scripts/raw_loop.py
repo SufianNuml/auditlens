@@ -28,7 +28,7 @@ from auditlens.db.repo import connect
 from auditlens.labels import load_labels
 from auditlens.llm import make_chat
 from auditlens.reader.extractor import extract_invoice
-from auditlens.reader.pdf import extract_text, is_probably_scanned, sha256_file
+from auditlens.reader.pdf import extract_text, looks_scanned, sha256_file
 from auditlens.tools import RunContext, build_tools
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -84,7 +84,7 @@ def main(ids: list[str]) -> None:
             path = DATA / "invoices" / label.file
             print(f"\n=== {label.file} (expected: {label.expected_recommendation}) ===")
             text = extract_text(str(path))
-            if is_probably_scanned(text):
+            if looks_scanned(str(path), text):
                 print("  scanned PDF: the agent never runs on it")
                 continue
             start = time.perf_counter()

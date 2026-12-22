@@ -32,12 +32,14 @@ from auditlens.agent.state import AgentState
 from auditlens.db.repo import (
     append_review,
     find_stored_invoice,
+    has_review,
     insert_invoice,
     load_run,
     transaction,
     update_run,
 )
 from auditlens.schemas import Invoice
+from auditlens.tools.duplicates import find_duplicates
 
 ReviewChoice = Literal["approve_recommendation", "override_clear", "override_flag", "request_info"]
 REVIEW_CHOICES: tuple[str, ...] = ReviewChoice.__args__
@@ -128,12 +130,30 @@ def run_id_of(config: RunnableConfig) -> str:
 def make_record_review(store: RunStore):
     def record_review(state: AgentState, config: RunnableConfig) -> dict:
         review = ReviewDecision.model_validate(state["review"])
-        append_review(
-            store.conn, run_id_of(config), review.reviewer, review.decision, review.reason
-        )
+        run_id = run_id_of(config)
+        # After a crash this node can run again for the same decision: review_log is
+        # append-only, so a second row could never be taken back (scenario 8).
+        if has_review(store.conn, run_id):
+            return {}
+        append_review(store.conn, run_id, review.reviewer, review.decision, review.reason)
         return {}
 
     return record_review
+
+
+def stored_copy(conn: sqlite3.Connection, inv: Invoice, file_hash: str, decided: str) -> int | None:
+    """The stored invoice this run is a copy of, if any: then it is not stored again.
+
+    A flag is acted on as the gate saw it: if the gate's duplicate search finds an
+    earlier invoice, that is the one. In a real run (scenario 7) the model did not read
+    the number of a retyped copy; the gate matched it by supplier, total and date and
+    flagged it, and approving the flag stored the invoice a second time, because the
+    lookup here needed the number. A clear is the reviewer saying "a new invoice": only
+    the same file or the same number count then.
+    """
+    if decided == "flag" and (matches := find_duplicates(conn, inv, file_hash).matches):
+        return matches[0].invoice_id
+    return find_stored_invoice(conn, inv, file_hash)
 
 
 def make_persist(store: RunStore):
@@ -149,7 +169,7 @@ def make_persist(store: RunStore):
             inv = Invoice.model_validate(state["invoice"])
             changes: dict = {"status": "completed"}
             if decided in INVOICE_STATUS:
-                stored = find_stored_invoice(store.conn, inv, store.file_hash)
+                stored = stored_copy(store.conn, inv, store.file_hash, decided)
                 if stored is not None:
                     changes["duplicate_of"] = stored  # never stored twice
                 else:

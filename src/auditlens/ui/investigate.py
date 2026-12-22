@@ -4,8 +4,9 @@
           -> Pipeline.run (live steps through on_stage / on_entry)
 
 An identical file (same SHA-256) that was already investigated stops here, before any
-model call, and points to the earlier run. A run that ended in an error does not count:
-the file may be tried again.
+model call and before it is saved again. It is recorded as its own run that points to the
+original (Pipeline.record_same_file). A run that ended in an error does not count: the
+file may be tried again.
 """
 
 import hashlib
@@ -14,14 +15,19 @@ from dataclasses import dataclass
 from typing import Literal
 
 from auditlens.config import settings
-from auditlens.db.repo import connect, runs_for_file
-from auditlens.pipeline import UNREACHABLE, RunResult
-from auditlens.reader.upload import PDF_MAGIC, UploadRejected, check_bytes, save_upload
+from auditlens.pipeline import DROPPED, UNREACHABLE, RunResult
+from auditlens.reader.upload import (
+    PDF_MAGIC,
+    UploadRejected,
+    check_bytes,
+    display_name,
+    save_upload,
+)
 from auditlens.ui.services import Services
 
-# an earlier run with one of these statuses means the file was already handled
-HANDLED = ("completed", "awaiting_review")
-MODEL_DOWN = "The local model is not running. Start it with: ollama serve"
+MODEL_DOWN = (
+    f"The local model at {settings.ollama_base_url} cannot be reached. Start it with: ollama serve"
+)
 
 
 @dataclass
@@ -32,20 +38,12 @@ class Outcome:
     earlier: dict | None = None  # the earlier run of the same file (kind "duplicate")
     path: str | None = None  # the saved file, for a retry
     display_name: str | None = None
+    dropped: bool = False  # model_down: Ollama stopped while answering
 
 
 def file_hash(data: bytes) -> str:
     """The same SHA-256 the pipeline stores (reader.pdf.sha256_file)."""
     return hashlib.sha256(data).hexdigest()
-
-
-def earlier_run(db_path: str, digest: str) -> dict | None:
-    conn = connect(db_path, read_only=True)
-    try:
-        runs = runs_for_file(conn, digest)
-    finally:
-        conn.close()
-    return next((r for r in runs if r["status"] in HANDLED), None)
 
 
 def investigate_upload(
@@ -60,9 +58,13 @@ def investigate_upload(
     except UploadRejected as exc:
         return Outcome("rejected", str(exc))  # nothing saved, no run created
 
-    earlier = earlier_run(services.db_path, file_hash(data))
-    if earlier is not None:
-        return Outcome("duplicate", "This exact file was investigated before.", earlier=earlier)
+    digest = file_hash(data)
+    pipeline = services.pipeline()
+    if (earlier := pipeline.original_run(digest)) is not None:
+        result = pipeline.record_same_file(display_name(name), digest, earlier)
+        return Outcome(
+            "duplicate", "This exact file was investigated before.", result=result, earlier=earlier
+        )
 
     stored = save_upload(data, name, services.upload_dir)
     return investigate_saved(services, str(stored.path), stored.display_name, on_stage, on_entry)
@@ -83,6 +85,8 @@ def investigate_saved(
         result = pipeline.run(path, display_name)
     except UploadRejected as exc:  # checked again on the saved file
         return Outcome("rejected", str(exc), **kept)
+    except DROPPED:
+        return Outcome("model_down", MODEL_DOWN, dropped=True, **kept)
     except UNREACHABLE:
         return Outcome("model_down", MODEL_DOWN, **kept)
     return Outcome("done", result=result, **kept)

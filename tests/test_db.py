@@ -144,7 +144,8 @@ def test_duplicate_is_refused_and_leaves_nothing_behind(conn, changes, file_hash
 
 def test_two_suppliers_may_use_the_same_number(conn):
     insert_invoice(conn, invoice(), "cleared")
-    insert_invoice(conn, invoice(supplier_name="Other Co"), "cleared")
+    other = invoice(supplier_name="Other Co", supplier_trn="100999888700003")
+    insert_invoice(conn, other, "cleared")
     assert count(conn, "invoices") == 2
 
 
@@ -165,6 +166,29 @@ def test_known_trn_is_never_overwritten(conn):
     for trn in ("100123456700003", "999999999999999"):
         assert get_or_create_supplier(conn, "ABC TRADING L.L.C.", trn) == first
     assert conn.execute("SELECT trn FROM suppliers").fetchone()[0] == "100123456700003"
+
+
+def test_the_same_trn_under_another_name_is_the_same_supplier(conn):
+    """Scenario 7: "GULF TECH TRADING CO" with Gulf Tech's TRN is Gulf Tech."""
+    first = get_or_create_supplier(conn, "Gulf Tech Trading LLC", "100123456700003")
+    assert get_or_create_supplier(conn, "GULF TECH TRADING CO", "100123456700003") == first
+    assert count(conn, "suppliers") == 1
+
+
+def test_a_new_name_without_a_trn_is_a_new_supplier(conn):
+    first = get_or_create_supplier(conn, "Gulf Tech Trading LLC", "100123456700003")
+    assert get_or_create_supplier(conn, "GULF TECH TRADING CO") != first
+
+
+def test_a_trn_shared_by_two_suppliers_is_never_guessed(conn):
+    for name in ("Alpha LLC", "Beta LLC"):  # as older data might hold
+        conn.execute(
+            "INSERT INTO suppliers (name, name_normalized, trn, first_seen)"
+            " VALUES (?, ?, '100123456700003', '2026-01-01')",
+            (name, normalize_supplier_name(name)),
+        )
+    new = get_or_create_supplier(conn, "Gamma LLC", "100123456700003")
+    assert count(conn, "suppliers") == 3 and new not in (1, 2)
 
 
 def test_money_in_the_wrong_format_is_refused(conn):

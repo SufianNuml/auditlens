@@ -3,6 +3,7 @@
 The real tools run against a seeded database, so only the model is fake.
 """
 
+import json
 import sys
 from functools import partial
 from itertools import count
@@ -44,6 +45,13 @@ class FakeStructured:
         if isinstance(answer, Exception):
             raise answer
         return answer
+
+
+def raw_answer(reply) -> dict:
+    """What with_structured_output(..., include_raw=True) returns for a reply: the model's
+    text as it would arrive (complete JSON, or empty for None)."""
+    text = "" if reply is None else json.dumps(reply)
+    return {"raw": AIMessage(content=text), "parsed": reply, "parsing_error": None}
 
 
 class FakeChat:

@@ -15,7 +15,7 @@ from auditlens.reader.upload import UploadRejected
 from auditlens.schemas import Recommendation
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from agent_fakes import CLEAR, FakeChat, asks, call
+from agent_fakes import CLEAR, FakeChat, asks, call, raw_answer
 
 ROOT = Path(__file__).resolve().parents[1]
 INVOICES = ROOT / "data" / "invoices"
@@ -34,7 +34,7 @@ class Extraction:
         answer = self.owner.extractions.pop(0)
         if isinstance(answer, Exception):
             raise answer
-        return answer
+        return raw_answer(answer)
 
 
 class PipelineLLM(FakeChat):
@@ -45,7 +45,7 @@ class PipelineLLM(FakeChat):
         self.extractions = list(extractions)
         self.extraction_calls = 0
 
-    def with_structured_output(self, schema):
+    def with_structured_output(self, schema, **_kwargs):
         return (
             super().with_structured_output(schema) if schema is Recommendation else Extraction(self)
         )

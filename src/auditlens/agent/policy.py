@@ -47,15 +47,19 @@ class GateResult(BaseModel):
     overrides: list[Override]
     needs_human: bool
     human_reasons: list[str]
-    unsupported_evidence: list[str]  # cited by the agent, but no such tool ran
+    unsupported_evidence: list[str]  # cited by the agent, but no such tool ran or it failed
     checks: list[Check] = Field(default_factory=list)  # empty if the gate itself failed
 
 
-def check_rows(calc, dups, missing: list[str], history, hits: list[str]) -> list[Check]:
+def check_rows(
+    calc, dups, missing: list[str], history, hits: list[str], conflicts: list[str] = ()
+) -> list[Check]:
     """The facts the gate used, one row each, in the order the report shows them."""
     rows = []
-    if calc.issues:
-        rows.append(Check(name="calculations", status="fail", detail="; ".join(calc.issues)))
+    if conflicts or calc.issues:
+        stated = [f"the document states different amounts for {c}" for c in conflicts]
+        detail = "; ".join([*stated, *calc.issues])
+        rows.append(Check(name="calculations", status="fail", detail=detail))
     elif calc.not_checked:
         detail = f"not fully checked: {', '.join(calc.not_checked)} missing"
         rows.append(Check(name="calculations", status="warn", detail=detail))
@@ -147,6 +151,9 @@ def policy_gate(
     calc = check_calculations(inv)
     if not calc.passed:
         apply(f"calculation issues found: {'; '.join(calc.issues)}", "flag")
+    # read from the PDF text, so a misleading extraction cannot hide it (scenario 6)
+    if conflicts := state["preflight"].get("conflicting_amounts"):
+        apply(f"the document states different amounts for {'; '.join(conflicts)}", "flag")
     if calc.not_checked:
         human.append(f"calculations not fully checked: {', '.join(calc.not_checked)} missing")
 
@@ -182,18 +189,10 @@ def policy_gate(
     if state["stop_reason"] == "repeated_call":
         # a model stuck on the same call is confused; its answer needs a second look
         human.append("the agent repeated a tool call and was stopped by loop protection")
-    if state["tool_errors"]:
-        failed = sorted({e["tool"] for e in state["tool_errors"]})
-        human.append(f"tool errors: {', '.join(failed)}")
-
-    unsupported: list[str] = []
-    if rec is not None:
-        if rec["confidence"] < min_confidence:
-            human.append(f"low confidence: {rec['confidence']:.2f}")
-        ran = {name for name, _ in state["tool_calls_made"]}
-        unsupported = [e for e in rec["evidence"] if e not in ran]
-        if rec["decision"] == "clear" and not any(e in ran for e in rec["evidence"]):
-            human.append("clear without evidence from a tool that ran")
+    tool_lines, unsupported = tool_reasons(state)
+    human += tool_lines
+    if rec is not None and rec["confidence"] < min_confidence:
+        human.append(f"low confidence: {rec['confidence']:.2f}")
 
     needs_human = decision != "clear" or bool(overrides) or bool(human)
     return GateResult(
@@ -202,8 +201,39 @@ def policy_gate(
         needs_human=needs_human,
         human_reasons=human,
         unsupported_evidence=unsupported,
-        checks=check_rows(calc, dups, missing, history, hits or []),
+        checks=check_rows(
+            calc,
+            dups,
+            missing,
+            history,
+            hits or [],
+            state["preflight"].get("conflicting_amounts") or [],
+        ),
     )
+
+
+def tool_reasons(state: AgentState) -> tuple[list[str], list[str]]:
+    """Reasons for a person that come from the run itself, and the cited evidence that no
+    working tool supports. Needs no database, so a failed gate still reports them.
+
+    Evidence counts only from a tool that worked. In a real run the duplicate search
+    failed and the model still wrote "No duplicates found (search_duplicates, despite
+    database error)" (docs/failure_scenarios.md, scenario 4).
+    """
+    reasons: list[str] = []
+    failed_tools = {e["tool"] for e in state["tool_errors"]}
+    if failed_tools:
+        reasons.append(f"tool errors: {', '.join(sorted(failed_tools))}")
+    rec = state["recommendation"]
+    if rec is None:
+        return reasons, []
+    worked = {name for name, _ in state["tool_calls_made"]} - failed_tools
+    unsupported = [e for e in rec["evidence"] if e not in worked]
+    if cited_failed := sorted({e for e in rec["evidence"] if e in failed_tools}):
+        reasons.append(f"the agent cited a tool that failed as evidence: {', '.join(cited_failed)}")
+    if rec["decision"] == "clear" and not any(e in worked for e in rec["evidence"]):
+        reasons.append("clear without evidence from a tool that worked")
+    return reasons, unsupported
 
 
 def gate_failed(state: AgentState, exc: Exception) -> GateResult:
@@ -215,10 +245,13 @@ def gate_failed(state: AgentState, exc: Exception) -> GateResult:
         if before == "flag"
         else [Override(reason="the policy gate failed", from_decision=before, to_decision="flag")]
     )
+    # what the run itself shows still counts: in the real run of scenario 4 the tools
+    # had failed too, and the agent had cited them
+    tool_lines, unsupported = tool_reasons(state)
     return GateResult(
         final_decision="flag",
         overrides=overrides,
         needs_human=True,
-        human_reasons=[f"the policy gate failed: {type(exc).__name__}: {exc}"[:300]],
-        unsupported_evidence=[],
+        human_reasons=[f"the policy gate failed: {type(exc).__name__}: {exc}"[:300], *tool_lines],
+        unsupported_evidence=unsupported,
     )

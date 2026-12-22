@@ -88,8 +88,11 @@ def build_services(
 
 @st.cache_resource(show_spinner="Starting AuditLens...", on_release=Services.close)
 def get_services() -> Services:
-    """Built once per app process and shared by every session and every rerun."""
-    return build_services()
+    """Built once per app process and shared by every session and every rerun. A run
+    whose decision was recorded just before the app stopped is finished first."""
+    services = build_services()
+    services.pipeline().recover()
+    return services
 
 
 def init_session() -> None:
@@ -113,7 +116,10 @@ def model_status(base_url: str = settings.ollama_base_url, model: str = settings
         reply.raise_for_status()
         names = {m["name"] for m in reply.json().get("models", [])}
     except (httpx.HTTPError, ValueError):
-        return False, "The local model is not running. Start it with: ollama serve"
+        return False, (
+            f"The local model is not running at {base_url}. Start it with: ollama serve "
+            "(if it runs, check OLLAMA_BASE_URL)"
+        )
     if model not in names:
         return False, f"Ollama runs, but the model is missing. Get it with: ollama pull {model}"
     return True, f"Local model ready: {model}"

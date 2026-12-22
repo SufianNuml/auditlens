@@ -23,8 +23,8 @@ from auditlens.ui.review_queue import can_submit, pending_runs, submit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from agent_fakes import asks, call
-from test_investigate_page import make_services  # noqa: F401 - fixture
-from test_pipeline import EXTRACTED, INVOICES, PipelineLLM
+from test_investigate_page import clean_llm, make_services  # noqa: F401 - fixture
+from test_pipeline import CLEAN, EXTRACTED, INVOICES, PipelineLLM
 from test_resume import flagged_llm
 
 MAIN = Path(__file__).resolve().parents[1] / "app" / "main.py"
@@ -193,6 +193,17 @@ def test_history_lists_runs_and_opens_one_from_a_link(waiting, open_page):
     app = open_page(services, "3_History", run=made[0].run_id)
     assert app.selectbox(key="history_run").value == made[0].run_id
     assert any("Need the TRN." in m.value for m in app.markdown)  # that run's reasons
+
+
+def test_history_opens_a_resubmission(make_services, open_page):  # noqa: F811
+    """Phase 11, scenario 7: the run that only recorded the same file again."""
+    services = make_services(clean_llm())
+    first = investigate_upload(services, CLEAN.read_bytes(), "a.pdf")
+    again = investigate_upload(services, CLEAN.read_bytes(), "a copy.pdf")
+    app = open_page(services, "3_History", run=again.result.run_id)
+    notices = " ".join(w.value for w in app.warning)
+    assert "The same file was uploaded again" in notices
+    assert first.result.run_id in notices
 
 
 def test_history_lists_stored_invoices(waiting):

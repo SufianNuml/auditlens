@@ -47,7 +47,11 @@ def test_refused_files_say_why_in_plain_words(reason, title):
             f"ollama pull {settings.ollama_model}",
         ),
         ("ReadTimeout: timed out", "The model took too long to answer.", ""),
-        ("ExtractionFailed: 3 attempts", "could not read the invoice fields", ""),
+        (
+            "ExtractionFailed: no valid answer in 3 attempts; last problem: x",
+            "could not read the invoice fields",
+            "",
+        ),
         ("KeyError: 'x'", "The investigation failed.", ""),
     ],
     ids=["down", "not-pulled", "timeout", "extraction", "other"],

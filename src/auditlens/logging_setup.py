@@ -43,6 +43,7 @@ EVENTS = frozenset(
         "gate_override",
         "awaiting_review",
         "review_recorded",
+        "review_recovered",  # a decision recorded before a crash, applied at restart
         "run_finished",
         "run_error",
     }
