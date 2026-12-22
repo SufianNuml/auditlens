@@ -10,6 +10,7 @@ APP_NAME = "AuditLens"
 
 
 def app_version() -> str:
+    """The installed package version, or 'dev'."""
     try:
         return version("auditlens")
     except PackageNotFoundError:  # running from a source tree that was not installed

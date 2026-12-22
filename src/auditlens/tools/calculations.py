@@ -11,12 +11,15 @@ CENT = Decimal("0.01")
 
 
 class CalcReport(BaseModel):
+    """Result of the arithmetic check."""
+
     passed: bool  # no issue found; also look at not_checked before trusting it
     issues: list[str]
     not_checked: list[str]
 
 
 def money(x: Decimal) -> Decimal:
+    """Round to cents, half up."""
     return x.quantize(CENT, rounding=ROUND_HALF_UP)
 
 
@@ -30,6 +33,7 @@ def check_calculations(
     tol: Decimal = settings.calc_tolerance,
     standard_vat_rate: Decimal = settings.vat_rate,
 ) -> CalcReport:
+    """Check line totals, subtotal, VAT rate, VAT and total within tol; what cannot be checked goes in not_checked."""
     issues: list[str] = []
     not_checked: list[str] = []
 

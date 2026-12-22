@@ -31,18 +31,24 @@ MIN_CONFIDENCE = 0.6
 
 
 class Override(BaseModel):
+    """One rule that raised the agent's decision: why, and from what to what."""
+
     reason: str
     from_decision: Decision | None  # None: the agent gave no valid recommendation
     to_decision: Decision
 
 
 class Check(BaseModel):
+    """One report row: a fact the gate checked itself, with pass, warn or fail."""
+
     name: Literal["calculations", "duplicates", "required_fields", "supplier", "injection"]
     status: Literal["pass", "warn", "fail"]  # warn: could not be fully checked, or unusual
     detail: str
 
 
 class GateResult(BaseModel):
+    """What the policy gate decided, and why."""
+
     final_decision: Decision
     overrides: list[Override]
     needs_human: bool
@@ -113,6 +119,7 @@ def check_rows(
 
 
 def at_least(current: Decision, minimum: Decision) -> Decision:
+    """The stricter of two decisions."""
     return current if SEVERITY[current] >= SEVERITY[minimum] else minimum
 
 
@@ -122,6 +129,7 @@ def policy_gate(
     file_hash: str,
     min_confidence: float = MIN_CONFIDENCE,
 ) -> GateResult:
+    """Recompute the facts in code and set the final decision, never looser than the agent's."""
     inv = Invoice.model_validate(state["invoice"])
     rec = state["recommendation"]
     human: list[str] = []

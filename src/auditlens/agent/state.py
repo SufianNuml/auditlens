@@ -37,6 +37,7 @@ class Preflight(BaseModel):
 
 
 def build_preflight(inv: Invoice, text: str) -> Preflight:
+    """The facts code works out before the agent starts (see Preflight)."""
     missing = missing_fields(inv)
     codes = sorted({ISSUE_FOR_FIELD[f] for f in missing if f in ISSUE_FOR_FIELD})
     return Preflight(
@@ -54,6 +55,8 @@ StopReason = Literal["no_more_tools", "step_limit", "repeated_call"]
 
 
 class AgentState(TypedDict):
+    """Everything the graph carries from node to node for one investigation."""
+
     messages: Annotated[list, add_messages]
     invoice: dict  # validated extraction (the agent sees this, not the raw PDF)
     preflight: dict  # Preflight.model_dump()

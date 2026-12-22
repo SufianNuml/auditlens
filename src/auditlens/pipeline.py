@@ -35,6 +35,7 @@ from auditlens.tools import RunContext, build_tools
 
 
 def since(started: float) -> float:
+    """Seconds since started, rounded to hundredths."""
     return round(time.perf_counter() - started, 2)
 
 
@@ -45,12 +46,15 @@ class NoModel:
     """
 
     def bind_tools(self, tools):
+        """Nothing to bind: return itself."""
         return self
 
     def with_structured_output(self, schema):
+        """Nothing to set up: return itself."""
         return self
 
     def invoke(self, *args, **kwargs):
+        """Refuse: no model call is allowed while a review is resumed."""
         raise RuntimeError("the model must not be called while resuming a review")
 
 
@@ -65,6 +69,8 @@ DROPPED_ERROR = "model server stopped while answering"
 
 @dataclass
 class RunResult:
+    """What one run of the pipeline produced."""
+
     run_id: str
     # needs_ocr | error | completed | awaiting_review | investigating (no checkpointer)
     status: str
@@ -83,6 +89,8 @@ class RunResult:
 
 
 class Pipeline:
+    """One invoice from file to decision: checks, reading, extraction, agent and gate."""
+
     def __init__(
         self,
         llm,

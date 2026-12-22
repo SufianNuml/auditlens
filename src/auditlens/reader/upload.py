@@ -25,12 +25,15 @@ class UploadRejected(Exception):
 
 @dataclass(frozen=True)
 class StoredUpload:
+    """An accepted upload: where it was saved and the name to show."""
+
     path: Path  # where the file is: <upload_dir>/<uuid>.pdf
     display_name: str  # the original name, cleaned; for showing only
     size: int
 
 
 def check_bytes(head: bytes, size: int, max_mb: int) -> None:
+    """Refuse a file that is empty, too large, or does not start with %PDF-."""
     if size == 0:
         raise UploadRejected("empty file")
     if size > max_mb * 1024 * 1024:

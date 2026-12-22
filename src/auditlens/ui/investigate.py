@@ -32,6 +32,8 @@ MODEL_DOWN = (
 
 @dataclass
 class Outcome:
+    """What happened to one upload on the Investigate page."""
+
     kind: Literal["rejected", "duplicate", "model_down", "done"]
     message: str = ""
     result: RunResult | None = None
@@ -53,6 +55,7 @@ def investigate_upload(
     on_stage: Callable[[str], None] | None = None,
     on_entry: Callable[[dict], None] | None = None,
 ) -> Outcome:
+    """Check, save and investigate an upload; stop early for a refused file or one investigated before."""
     try:
         check_bytes(data[: len(PDF_MAGIC)], len(data), settings.max_upload_mb)
     except UploadRejected as exc:

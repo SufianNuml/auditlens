@@ -18,13 +18,13 @@ agent's behaviour and is run before a release (`docs/evaluation.md`).
 
 | Job (name shown on GitHub) | What fails it |
 |---|---|
-| `Lint and format` | a ruff rule, or a file black would change, in `src tests scripts evals app` |
+| `Lint and format` | a ruff rule, or a file black would change, in `src tests scripts evals app`; a public class or function in `src/` or `app/` without a docstring |
 | `Tests (no real model)` | any failing test, or coverage below 95% (it is about 99%). A test that tries to reach a model fails at once: `OLLAMA_BASE_URL` points at a port where nothing listens |
 | `Secret scan (gitleaks)` | a key, token or password anywhere in the git history |
 
 Packages are installed from `requirements.lock`, the exact versions used on the
 development machine, with Python 3.12. The jobs only read the repository
-(`permissions: contents: read`), and the checkout does not keep GitHub's token.
+(`permissions: contents: read`).
 
 Made CI-ready in Phase 12, found by running the suite on Linux before the first push:
 Faker draws random dates differently on Windows and Linux, so CI rebuilt other invoices

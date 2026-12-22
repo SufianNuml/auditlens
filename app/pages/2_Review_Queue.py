@@ -15,6 +15,7 @@ init_session()
 
 
 def keep_reviewer() -> None:
+    """Copy the typed reviewer name into session state, so it survives a page change."""
     # widget values are dropped when the user visits another page; session_state is not
     st.session_state.reviewer = st.session_state.reviewer_input
 

@@ -110,6 +110,7 @@ class Trace:
         self.started = datetime.now(UTC)
 
     def add(self, node: str, update: dict) -> list[dict]:
+        """Add the trace entries for one node's update, and return them."""
         moment = datetime.now(UTC)
         added = []
         for event in events_for(node, update or {}):

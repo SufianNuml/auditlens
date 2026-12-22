@@ -7,7 +7,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
-class LineItem(BaseModel):
+# No docstring on purpose: it would be sent to the model as part of the extraction schema.
+class LineItem(BaseModel):  # noqa: D101
     description: str
     quantity: Decimal
     unit_price: Decimal

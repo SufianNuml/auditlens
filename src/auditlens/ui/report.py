@@ -48,6 +48,7 @@ STATUS_TEXT = {
 
 
 def decision_text(decision: str | None) -> str:
+    """A decision in words, or 'none'."""
     return DECISIONS.get(decision, "none") if decision else "none"
 
 
@@ -78,6 +79,7 @@ def gate_notice(record: dict) -> str | None:
 
 
 def check_lines(record: dict) -> list[str]:
+    """One markdown line per check, with its mark."""
     return [
         f"{CHECK_MARK[c['status']]} **{CHECK_NAMES.get(c['name'], c['name'])}**: {c['detail']}"
         for c in record["checks"]
@@ -85,6 +87,7 @@ def check_lines(record: dict) -> list[str]:
 
 
 def field_rows(extracted: dict | None) -> list[dict]:
+    """Extracted fields as table rows, with a dash for an empty one."""
     if not extracted:
         return []
     return [
@@ -94,6 +97,7 @@ def field_rows(extracted: dict | None) -> list[dict]:
 
 
 def preflight_warnings(preflight: dict | None) -> list[str]:
+    """The pre-flight facts worth a warning, as sentences."""
     if not preflight:
         return []
     found = []
@@ -110,6 +114,7 @@ def preflight_warnings(preflight: dict | None) -> list[str]:
 
 
 def recommendation_entry(trace: list[dict]) -> dict | None:
+    """The last recommendation in a trace, or None."""
     return next((e for e in reversed(trace) if e["event"] == "recommendation"), None)
 
 

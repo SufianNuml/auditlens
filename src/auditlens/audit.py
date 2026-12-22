@@ -20,6 +20,7 @@ from auditlens.db.repo import load_run
 
 
 def reviews_of(conn: sqlite3.Connection, run_id: str) -> list[dict]:
+    """Every review of a run, oldest first."""
     rows = conn.execute(
         "SELECT reviewer, decision, reason, decided_at FROM review_log"
         " WHERE run_id = ? ORDER BY id",

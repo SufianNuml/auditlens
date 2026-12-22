@@ -62,6 +62,7 @@ class ReviewDecision(BaseModel):
     @field_validator("reviewer", "reason", mode="before")
     @classmethod
     def strip(cls, value):
+        """Trim spaces; an empty string counts as not given."""
         if isinstance(value, str):
             value = value.strip()
             return value or None
@@ -69,6 +70,7 @@ class ReviewDecision(BaseModel):
 
     @model_validator(mode="after")
     def override_needs_reason(self):
+        """Refuse an override without a reason."""
         if self.decision.startswith("override") and not self.reason:
             raise ValueError(f"{self.decision} needs a reason")
         return self
@@ -82,6 +84,7 @@ def outcome(final_decision: str, review: dict | None) -> str:
 
 
 def route_after_gate(state: AgentState) -> str:
+    """The node after the gate: human_review when a person must look, else persist."""
     return "human_review" if state["needs_human"] else "persist"
 
 
@@ -124,10 +127,13 @@ class RunStore:
 
 
 def run_id_of(config: RunnableConfig) -> str:
+    """The run id of a graph run (it is the thread id)."""
     return config["configurable"]["thread_id"]
 
 
 def make_record_review(store: RunStore):
+    """Build the node that writes the reviewer's decision to review_log, once."""
+
     def record_review(state: AgentState, config: RunnableConfig) -> dict:
         review = ReviewDecision.model_validate(state["review"])
         run_id = run_id_of(config)
@@ -157,6 +163,8 @@ def stored_copy(conn: sqlite3.Connection, inv: Invoice, file_hash: str, decided:
 
 
 def make_persist(store: RunStore):
+    """Build the node that stores the invoice and closes the run, in one transaction."""
+
     def persist(state: AgentState, config: RunnableConfig) -> dict:
         run_id = run_id_of(config)
         with transaction(store.conn):

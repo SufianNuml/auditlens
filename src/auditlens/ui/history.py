@@ -25,6 +25,7 @@ def run_rows(db_path: str) -> list[dict]:
 
 
 def invoice_rows(db_path: str) -> list[dict]:
+    """Stored invoices as table rows for the History page."""
     conn = connect(db_path, read_only=True)
     try:
         invoices = list_invoices(conn)

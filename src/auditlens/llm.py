@@ -19,6 +19,7 @@ def make_chat(
     base_url: str = settings.ollama_base_url,
     seed: int | None = settings.llm_seed,
 ) -> ChatOllama:
+    """The local Ollama chat model: temperature 0, a fixed seed and a timeout."""
     return ChatOllama(
         model=settings.ollama_model,
         base_url=base_url,
